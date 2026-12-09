@@ -1,0 +1,19 @@
+<!--
+  Website content mounted INSIDE the starter shell's Home tab.
+
+  The SHELL provides the docked navbar (Home / Example), so this component is
+  just a thin scroll host + router-outlet for the landing content.
+
+  Encapsulation is set to None in the .ts so the shared SCSS in this file
+  cascades into the child routes.
+-->
+<div class="website-ion-content">
+  <div class="website-wrapper">
+
+    <!-- ── Page body ─────────────────────────────────────────────── -->
+    <main class="website-main">
+      <router-outlet></router-outlet>
+    </main>
+
+  </div>
+</div>

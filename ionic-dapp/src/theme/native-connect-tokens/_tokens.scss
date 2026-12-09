@@ -1,0 +1,229 @@
+/**
+ * HSuite Design Tokens
+ * @compodoc
+ * Semantic, theme-agnostic design tokens consumed by all components
+ * Following Open Props / Tailwind patterns for consistency and scalability
+ * 
+ * Usage:
+ * - Components consume these tokens via mixins or directly
+ * - Tokens provide single source of truth for design decisions
+ * - All values are responsive-ready and accessibility-compliant
+ */
+
+:root {
+  /* ============================================
+     SPACING SCALE (T-Shirt Sizing)
+     ============================================ */
+  
+  --token-space-1: 0.25rem;   /* 4px - Minimal spacing */
+  --token-space-2: 0.5rem;    /* 8px - Tight spacing */
+  --token-space-3: 0.75rem;   /* 12px - Compact spacing */
+  --token-space-4: 1rem;      /* 16px - Base spacing unit */
+  --token-space-5: 1.5rem;    /* 24px - Comfortable spacing */
+  --token-space-6: 2rem;      /* 32px - Generous spacing */
+  --token-space-7: 3rem;      /* 48px - Large spacing */
+  --token-space-8: 4rem;      /* 64px - XL spacing */
+  --token-space-9: 6rem;      /* 96px - XXL spacing */
+  --token-space-10: 8rem;     /* 128px - Massive spacing */
+
+  /* ============================================
+     BORDER RADIUS SCALE
+     NOTE: These are now defined in _theme-bridge.scss
+     and map to theme variables (--border-radius-*).
+     See _theme-bridge.scss for the canonical definitions.
+     These fallbacks are kept for components that don't
+     import the bridge.
+     ============================================ */
+  
+  /* Fallback values - theme-bridge.scss provides the actual mappings */
+  --token-radius-1: var(--border-radius-xs, 4px);
+  --token-radius-2: var(--border-radius-sm, 8px);
+  --token-radius-3: var(--border-radius-md, 12px);
+  --token-radius-4: var(--border-radius-lg, 16px);
+  --token-radius-5: var(--border-radius-xl, 20px);
+  --token-radius-6: var(--border-radius-2xl, 24px);
+  --token-radius-7: 32px;
+  --token-radius-full: var(--border-radius-full, 9999px);
+
+  /* ============================================
+     TYPOGRAPHY SCALE
+     ============================================ */
+  
+  --token-font-size-1: 0.75rem;    /* 12px - Caption, labels */
+  --token-font-size-2: 0.875rem;   /* 14px - Small body text */
+  --token-font-size-3: 1rem;       /* 16px - Base body text */
+  --token-font-size-4: 1.125rem;   /* 18px - Large body text */
+  --token-font-size-5: 1.25rem;    /* 20px - Small heading */
+  --token-font-size-6: 1.5rem;     /* 24px - Medium heading */
+  --token-font-size-7: 2rem;       /* 32px - Large heading */
+  --token-font-size-8: 2.5rem;     /* 40px - Display text */
+  --token-font-size-9: 3rem;       /* 48px - Hero text */
+
+  /* Font weights */
+  --token-font-weight-normal: 400;
+  --token-font-weight-medium: 500;
+  --token-font-weight-semibold: 600;
+  --token-font-weight-bold: 700;
+
+  /* Line heights */
+  --token-line-height-tight: 1.2;
+  --token-line-height-snug: 1.375;
+  --token-line-height-normal: 1.5;
+  --token-line-height-relaxed: 1.625;
+  --token-line-height-loose: 1.75;
+
+  /* ============================================
+     SHADOW SCALE
+     ============================================ */
+  
+  --token-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.05);       /* Subtle lift */
+  --token-shadow-2: 0 2px 4px rgba(0, 0, 0, 0.08);       /* Small elevation */
+  --token-shadow-3: 0 4px 8px rgba(0, 0, 0, 0.12);       /* Medium elevation */
+  --token-shadow-4: 0 8px 16px rgba(0, 0, 0, 0.15);      /* High elevation */
+  --token-shadow-5: 0 16px 32px rgba(0, 0, 0, 0.2);      /* Dramatic elevation */
+  --token-shadow-6: 0 24px 48px rgba(0, 0, 0, 0.25);     /* Modal/overlay */
+
+  /* Glow shadows (for accents) */
+  --token-glow-sm: 0 0 8px rgba(var(--ion-color-primary-rgb), 0.2);
+  --token-glow-md: 0 0 16px rgba(var(--ion-color-primary-rgb), 0.3);
+  --token-glow-lg: 0 0 24px rgba(var(--ion-color-primary-rgb), 0.4);
+
+  /* ============================================
+     COMPONENT-SPECIFIC TOKENS
+     Modal Widths
+     ============================================ */
+  
+  --token-modal-width-sm: 480px;   /* Confirm dialogs */
+  --token-modal-width-md: 640px;   /* Standard modals */
+  --token-modal-width-lg: 760px;   /* Large modals */
+  --token-modal-width-xl: 820px;   /* Extra large (forms) */
+  --token-modal-width-2xl: 960px;  /* Very large modals */
+
+  /* ============================================
+     INPUT & FORM TOKENS
+     ============================================ */
+  
+  --token-input-height-sm: 40px;   /* Compact inputs */
+  --token-input-height-md: 44px;   /* Default inputs (touch-friendly) */
+  --token-input-height-lg: 48px;   /* Large inputs */
+  --token-input-height-xl: 56px;   /* Extra large inputs */
+
+  /* ============================================
+     BUTTON TOKENS
+     ============================================ */
+  
+  --token-button-height-sm: 32px;
+  --token-button-height-md: 40px;
+  --token-button-height-lg: 44px;
+  --token-button-height-xl: 48px;
+
+  /* ============================================
+     Z-INDEX SCALE
+     ============================================ */
+  
+  --token-z-base: 0;
+  --token-z-floating: 200;
+  --token-z-dropdown: 1000;
+  --token-z-sticky: 1100;
+  --token-z-overlay: 1200;
+  --token-z-modal: 1300;
+  --token-z-popover: 1400;
+  --token-z-tooltip: 1500;
+  --token-z-toast: 1600;
+
+  /* ============================================
+     TRANSITION & ANIMATION TOKENS
+     ============================================ */
+  
+  --token-transition-fast: 150ms;
+  --token-transition-normal: 200ms;
+  --token-transition-slow: 300ms;
+  --token-transition-slower: 500ms;
+
+  --token-ease-linear: linear;
+  --token-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --token-ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --token-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --token-ease-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+
+  /* ============================================
+     BORDER WIDTH SCALE
+     ============================================ */
+  
+  --token-border-width-1: 1px;
+  --token-border-width-2: 2px;
+  --token-border-width-3: 3px;
+  --token-border-width-4: 4px;
+
+  /* ============================================
+     OPACITY SCALE
+     ============================================ */
+  
+  --token-opacity-0: 0;
+  --token-opacity-10: 0.1;
+  --token-opacity-20: 0.2;
+  --token-opacity-30: 0.3;
+  --token-opacity-40: 0.4;
+  --token-opacity-50: 0.5;
+  --token-opacity-60: 0.6;
+  --token-opacity-70: 0.7;
+  --token-opacity-80: 0.8;
+  --token-opacity-90: 0.9;
+  --token-opacity-100: 1;
+
+  /* ============================================
+     BLUR SCALE
+     ============================================ */
+  
+  --token-blur-sm: 4px;
+  --token-blur-md: 8px;
+  --token-blur-lg: 16px;
+  --token-blur-xl: 24px;
+  --token-blur-2xl: 40px;
+
+  /* ============================================
+     RESPONSIVE LAYOUT TOKENS
+     Container widths, grid configuration, card sizes
+     ============================================ */
+  
+  /* Container max-widths (content area limits) */
+  --token-container-sm: 540px;    /* Small container */
+  --token-container-md: 720px;    /* Medium container */
+  --token-container-lg: 960px;    /* Large container */
+  --token-container-xl: 1140px;   /* Extra large container */
+  --token-container-2xl: 1320px;  /* Wide container */
+  
+  /* Dashboard-specific container (narrower for focused content) */
+  --token-container-dashboard: 800px;
+  
+  /* Grid gaps - semantic naming for different contexts */
+  --token-grid-gap-xs: var(--token-space-2);   /* 8px - Tight grids */
+  --token-grid-gap-sm: var(--token-space-3);   /* 12px - Compact grids */
+  --token-grid-gap-md: var(--token-space-4);   /* 16px - Default grid */
+  --token-grid-gap-lg: var(--token-space-5);   /* 24px - Spacious grids */
+  --token-grid-gap-xl: var(--token-space-6);   /* 32px - Very spacious */
+  
+  /* Card minimum widths for auto-fit grids */
+  --token-card-min-sm: 200px;     /* Small cards (NFTs, compact) */
+  --token-card-min-md: 280px;     /* Medium cards (tokens, accounts) */
+  --token-card-min-lg: 320px;     /* Large cards (detailed views) */
+  --token-card-min-xl: 360px;     /* Extra large cards */
+  
+  /* List item heights */
+  --token-list-item-sm: 48px;     /* Compact list items */
+  --token-list-item-md: 56px;     /* Default list items */
+  --token-list-item-lg: 64px;     /* Spacious list items */
+  --token-list-item-xl: 72px;     /* Large list items with icons */
+  
+  /* Touch target minimum (Apple HIG: 44px) */
+  --token-touch-target: 44px;
+  --token-touch-target-sm: 40px;  /* Compact but still accessible */
+  --token-touch-target-lg: 48px;  /* Generous touch area */
+  
+  /* Section spacing - vertical rhythm between page sections */
+  --token-section-gap-sm: var(--token-space-4);   /* 16px */
+  --token-section-gap-md: var(--token-space-5);   /* 24px */
+  --token-section-gap-lg: var(--token-space-6);   /* 32px */
+  --token-section-gap-xl: var(--token-space-7);   /* 48px */
+}
+

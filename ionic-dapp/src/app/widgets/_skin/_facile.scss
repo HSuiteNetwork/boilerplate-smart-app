@@ -1,0 +1,372 @@
+/**
+ * @module DexFacileSkin
+ * @compodoc
+ * FACILE skin for the XRPL DEX widget.
+ *
+ * Single source of truth for the DEX's fixed dark violet→magenta look. The DEX is a
+ * self-contained, always-dark "app" island: it does NOT follow the wallet's 27 themes
+ * or light mode, and it must NOT leak outside the widget. Everything here is exposed as
+ * mixins so it is applied only under DEX component hosts (no `:root`, no global selectors).
+ *
+ * Usage in a DEX component stylesheet:
+ *   @use '../../dex-facile' as facile;   // from components/<name>/<name>.component.scss
+ *   :host { @include facile.dex-facile-tokens; }  // required on every entry-point host
+ *
+ * Because Ionic overlays (the 5 sub-modals) portal to <ion-app> root — outside the modal
+ * host — every component applies the token mixin on its own :host so the skin is correct
+ * whether rendered inline (inherits) or portaled (self-provides). It also lets each
+ * component render correctly standalone (visual QA harness).
+ */
+
+// ─── Design tokens (FACILE palette) ───────────────────────────────────────────
+//
+// Redefines the Ionic + HSuite CSS custom properties the widget already consumes.
+// Custom properties inherit through the DOM, so applying this on a host re-skins all
+// descendants automatically.
+
+@mixin dex-facile-tokens {
+  // RAW skin: respect the ionic-shell theme. We deliberately DO NOT override the
+  // shell's Ionic tokens (--ion-color-*, --ion-background-color, --ion-text-color,
+  // --ion-color-medium, semantic colors) — the DEX inherits them so it follows the
+  // shell's light/dark theme. Only the DEX's own structural tokens are remapped
+  // onto flat, shell-derived values. No gradients, no glows, no decorative shadows.
+
+  // brand accents → single shell primary (keep the names so component refs resolve)
+  --dex-violet: var(--ion-color-primary);
+  --dex-violet-2: var(--ion-color-primary-shade, var(--ion-color-primary));
+  --dex-indigo: var(--ion-color-primary);
+  --dex-pink: var(--ion-color-primary);
+  --dex-blue: var(--ion-color-primary);
+  // magenta historically doubled as the down/sell/danger tone → map to shell danger
+  --dex-magenta: var(--ion-color-danger);
+  --dex-magenta-2: var(--ion-color-danger-shade, var(--ion-color-danger));
+  --dex-green-2: var(--ion-color-success);
+  // "gradients" collapse to flat solids
+  --dex-grad: var(--ion-color-primary);
+  --dex-grad-soft: transparent;
+
+  // surfaces / backgrounds → flat shell surfaces
+  --dex-bg-2: var(--ion-background-color);
+  --dex-bg-3: var(--ion-background-color);
+  --surface-flat: var(--ion-card-background, var(--ion-color-step-50));
+  --surface-flat-hover: var(--ion-color-step-100, var(--ion-card-background));
+  --surface-flat-active: var(--ion-color-step-150, var(--ion-color-step-100));
+  --menu-background: var(--ion-toolbar-background, var(--ion-background-color));
+  --dex-panel-grad: var(--ion-card-background, var(--ion-color-step-50));
+
+  // lines / borders → shell border
+  --border-flat: var(--ion-border-color, var(--ion-color-step-150));
+  --border-flat-hover: var(--ion-color-step-250, var(--ion-border-color));
+  --menu-border-color: var(--ion-border-color, var(--ion-color-step-150));
+
+  // dim text → shell medium
+  --dex-dim: var(--ion-color-medium);
+  --dex-dim-2: var(--ion-color-medium);
+
+  // radius (structural, kept) — slightly tighter for a plainer look
+  --border-radius-sm: 8px;
+  --border-radius-md: 10px;
+  --border-radius-lg: 12px;
+  --border-radius-full: 100px;
+
+  // shadows / glow → none (raw, flat)
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --glow-primary: none;
+}
+
+// ─── Typography helpers ────────────────────────────────────────────────────────
+// Wallet font tokens + FACILE scale (no new font files).
+
+@mixin dex-display {
+  font-family: var(
+    --font-family-display,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif
+  );
+  font-weight: 800;
+  letter-spacing: -0.4px;
+}
+
+@mixin dex-mono {
+  font-family: var(--font-family-mono, 'SF Mono', 'Fira Code', monospace);
+  font-feature-settings: 'tnum' 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+// Flat brand text (was gradient-clipped) — solid shell text color.
+@mixin dex-grad-text {
+  color: var(--ion-text-color);
+}
+
+// ─── Surface primitives ────────────────────────────────────────────────────────
+
+// Flat panel surface (was frosted glass). No shadow, no blur, no gradient.
+@mixin dex-glass {
+  background: var(--surface-flat);
+  border: 1px solid var(--border-flat);
+  border-radius: var(--border-radius-lg);
+}
+
+// Lighter inset surface (rows, nested fields)
+@mixin dex-glass-soft {
+  background: var(--surface-flat);
+  border: 1px solid var(--border-flat);
+  border-radius: var(--border-radius-md);
+}
+
+// Interactive card: flat border/background brighten on hover (no lift, no shadow).
+@mixin dex-card-interactive {
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--border-flat-hover);
+      background: var(--surface-flat-hover);
+    }
+  }
+}
+
+// ─── Buttons ───────────────────────────────────────────────────────────────────
+
+// Flat solid primary button — shell primary color, no gradient, no shadow.
+@mixin dex-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--ion-color-primary);
+  color: var(--ion-color-primary-contrast, #fff);
+  border: 1px solid transparent;
+  border-radius: var(--border-radius-md);
+  font-weight: 700;
+  transition: background 0.18s ease;
+  @media (hover: hover) {
+    &:hover:not(:disabled):not(.disabled) {
+      background: var(--ion-color-primary-shade, var(--ion-color-primary));
+    }
+  }
+  &:disabled,
+  &.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+@mixin dex-btn-ghost {
+  background: var(--surface-flat);
+  border: 1px solid var(--border-flat);
+  color: var(--ion-text-color);
+  border-radius: var(--border-radius-md);
+  font-weight: 700;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease;
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--border-flat-hover);
+      background: var(--surface-flat-hover);
+    }
+  }
+}
+
+// ─── Pills / chips / segmented ─────────────────────────────────────────────────
+
+// Status pill base; pair with a colored dot `.d`. Apply tone via background/color.
+@mixin dex-pill-base {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: var(--border-radius-full);
+  line-height: 1;
+  .d {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+}
+
+@mixin dex-chip-base {
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: var(--border-radius-md);
+  border: 1px solid var(--border-flat);
+  background: var(--surface-flat);
+  color: var(--ion-color-medium);
+  cursor: pointer;
+  transition:
+    border-color 0.16s ease,
+    color 0.16s ease,
+    background 0.16s ease;
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--border-flat-hover);
+      color: var(--ion-text-color);
+    }
+  }
+}
+
+// Active state for chips/segments/tabs — flat solid primary, no shadow.
+@mixin dex-chip-on {
+  background: var(--ion-color-primary);
+  color: var(--ion-color-primary-contrast, #fff);
+  border-color: transparent;
+}
+
+// ─── Brand orb (launcher icon / header mark) ───────────────────────────────────
+
+// Flat brand mark — solid primary, no shadow, no animated ring.
+@mixin dex-orb($size: 56px) {
+  position: relative;
+  width: $size;
+  height: $size;
+  border-radius: calc(#{$size} * 0.28);
+  display: grid;
+  place-items: center;
+  background: var(--ion-color-primary);
+  color: var(--ion-color-primary-contrast, #fff);
+  .ring {
+    display: none;
+  }
+}
+
+// ─── Atmosphere (mesh / grid / noise) ──────────────────────────────────────────
+// Apply to a `.dex-atmosphere` container holding `.bg-mesh`, `.bg-grid`, `.bg-noise`
+// elements. Container must be positioned behind content (z-index:0, pointer-events:none).
+
+// Raw look: no atmospheric background effects (mesh / grid / noise removed).
+@mixin dex-atmosphere-layers {
+  display: none;
+}
+
+// ─── Live ticker ───────────────────────────────────────────────────────────────
+// Apply to a `.dex-ticker` strip containing `.dex-ticker-track > .run` with inline spans.
+
+@mixin dex-ticker {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background: var(--surface-flat);
+  border: 1px solid var(--border-flat);
+  border-radius: var(--border-radius-md);
+
+  .dex-ticker-live {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 14px;
+    background: var(--surface-flat-hover);
+    border-right: 1px solid var(--border-flat);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--dex-magenta);
+    white-space: nowrap;
+    flex-shrink: 0;
+    .ld {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--dex-magenta);
+      animation: dex-pulse 1.6s infinite;
+    }
+  }
+  .dex-ticker-track {
+    flex: 1;
+    overflow: hidden;
+    white-space: nowrap;
+    .run {
+      display: inline-block;
+      padding-left: 100%;
+      animation: dex-tick 34s linear infinite;
+    }
+    .run span {
+      margin: 0 22px;
+      font-size: 12.5px;
+      color: var(--ion-color-medium);
+      font-weight: 500;
+    }
+    .run b {
+      color: var(--ion-text-color);
+      font-family: var(--font-family-mono, monospace);
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+    }
+    .run .up {
+      color: var(--ion-color-success);
+    }
+    .run .dn {
+      color: var(--dex-magenta);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dex-ticker-track .run {
+      animation: none;
+      padding-left: 0;
+    }
+    .dex-ticker-live .ld {
+      animation: none;
+    }
+  }
+}
+
+// ─── Keyframes (global; identical across components, harmless if duplicated) ────
+
+@keyframes dex-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes dex-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes dex-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  80%,
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+@keyframes dex-tick {
+  to {
+    transform: translateX(-100%);
+  }
+}
+@keyframes dex-mesh-drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(-2%, 1.5%, 0) scale(1.04);
+  }
+}
+@keyframes dex-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

@@ -1,0 +1,141 @@
+// Home ( / ) — starter landing styles.
+//
+// Self-contained — no external skin-mixin dependency. Every color resolves to
+// the shell's Ionic theme tokens, so the page follows the light/dark toggle in
+// the navbar.
+
+:host {
+  display: block;
+}
+
+// The shell's docked navbar sits above the tab area, so fill the viewport
+// minus the bar (--shell-bar-h, set by tabs.page.scss and following the bar's
+// collapse state) and the notch inset it is padded by, and vertically center
+// the hero so the minimal landing reads as intentional. Taller-than-viewport
+// content scrolls.
+.home-wrap {
+  --_chrome: calc(env(safe-area-inset-top) + var(--app-host-top-inset, 0px));
+  box-sizing: border-box;
+  min-height: calc(100vh - var(--shell-bar-h, 64px) - var(--_chrome));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 48px 24px;
+
+  @media (max-width: 991px) {
+    padding: 40px 16px;
+  }
+}
+
+// Single centered column — hero copy + CTA.
+.hero {
+  max-width: 560px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 22px;
+}
+
+.hero-title {
+  margin: 0;
+  font-family: var(
+    --font-family-display,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif
+  );
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  line-height: 1.08;
+  color: var(--ion-text-color);
+  font-size: clamp(30px, 6vw, 52px);
+}
+
+.hero-sub {
+  margin: 0;
+  color: var(--ion-color-medium);
+  font-size: 17px;
+  line-height: 1.5;
+  max-width: 46ch;
+}
+
+// ─── Trust chips ────────────────────────────────────────────────────────────
+.trust {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 5px 11px;
+  border-radius: 100px;
+  background: var(--ion-card-background, var(--ion-color-step-50));
+  border: 1px solid var(--ion-border-color, var(--ion-color-step-150));
+  color: var(--ion-color-medium);
+
+  .d {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: var(--ion-color-primary);
+  }
+}
+
+// ─── CTA ────────────────────────────────────────────────────────────────────
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 4px;
+  padding: 15px 26px;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: 10px;
+  background: var(--ion-color-primary);
+  color: var(--ion-color-primary-contrast, #fff);
+  transition: background 0.18s ease;
+
+  &:hover {
+    background: var(--ion-color-primary-shade, var(--ion-color-primary));
+  }
+}
+
+// ─── Gentle entrance ────────────────────────────────────────────────────────
+.anim-rise {
+  animation: starter-rise 0.5s ease both;
+}
+
+.hero-title.anim-rise { animation-delay: 0.02s; }
+.hero-sub.anim-rise   { animation-delay: 0.08s; }
+.trust.anim-rise      { animation-delay: 0.14s; }
+.cta.anim-rise        { animation-delay: 0.2s; }
+
+@keyframes starter-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-rise {
+    animation: none;
+  }
+}

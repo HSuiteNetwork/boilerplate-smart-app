@@ -1,0 +1,24 @@
+{
+  "name": "boilerplate",
+  "services": ["database", "storage"],
+  "degree": 3,
+  "backend": {
+    "port": 3200,
+    "tag": "v1",
+    "replicas": 1,
+    "context": ".",
+    "dockerfile": "Dockerfile",
+    "env": {
+      "NODE_ENV": "production",
+      "PORT": "3200",
+      "API_KEY_ENABLED": "false",
+      "RATE_LIMIT_TTL": "60",
+      "RATE_LIMIT_MAX": "120",
+      "REQUEST_TIMEOUT": "30000"
+    }
+  },
+  "frontend": {
+    "build": "cd ../../ionic-dapp && npm run build -- --output-path ../smart-app/public",
+    "dir": "public"
+  }
+}

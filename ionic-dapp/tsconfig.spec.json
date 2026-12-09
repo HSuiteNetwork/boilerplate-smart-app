@@ -1,0 +1,17 @@
+/* To learn more about this file see: https://angular.io/config/tsconfig. */
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./out-tsc/spec",
+    "types": ["jasmine", "node"]
+  },
+  "files": ["src/test.ts", "src/polyfills.ts"],
+  "include": ["src/**/*.spec.ts", "src/**/*.d.ts"],
+  // The base tsconfig.json drops spec files from the app build via `exclude`,
+  // and that exclude is INHERITED here — override it so the spec project
+  // actually picks the specs up (otherwise Karma dies with "Found 1 load
+  // error" before launching the browser). Keep only the *.vitest.spec.ts
+  // files out: those run under `npm run test:vitest` (they import node:
+  // builtins + the conformance kit, which Karma/webpack cannot bundle).
+  "exclude": ["src/**/*.vitest.spec.ts"]
+}

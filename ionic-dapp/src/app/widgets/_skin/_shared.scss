@@ -1,0 +1,772 @@
+/**
+ * @module DexSharedStyles
+ * @compodoc
+ * Shared SCSS utilities for XRPL DEX components.
+ * Provides consistent loading, empty, and error states across all DEX UI.
+ *
+ * Re-exports the FACILE skin (`_dex-facile.scss`) so any component that already
+ * does `@use '../../dex-shared' as dex;` gets the token mixin + primitives via the
+ * same `dex.*` namespace (e.g. `dex.dex-facile-tokens`, `dex.dex-glass`,
+ * `dex.dex-btn-primary`). No second `@use` needed per component.
+ */
+
+@forward './dex-facile';
+
+// ─── Skeleton Loaders ─────────────────────────────────────────────────────────
+
+/**
+ * Base skeleton mixin with shimmer animation
+ */
+@mixin dex-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(var(--ion-color-primary-rgb), 0.08) 0%,
+    rgba(var(--ion-color-primary-rgb), 0.15) 50%,
+    rgba(var(--ion-color-primary-rgb), 0.08) 100%
+  );
+  background-size: 200% 100%;
+  animation: dex-skeleton-shimmer 1.5s ease-in-out infinite;
+  border-radius: var(--border-radius-sm, 8px);
+  position: relative;
+  overflow: hidden;
+}
+
+@keyframes dex-skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/**
+ * Skeleton text line
+ */
+.dex-skeleton-text {
+  @include dex-skeleton;
+  height: 14px;
+  width: 100%;
+
+  &.short {
+    width: 60%;
+  }
+
+  &.medium {
+    width: 80%;
+  }
+
+  &.xs {
+    height: 10px;
+    width: 40px;
+  }
+
+  &.sm {
+    height: 12px;
+    width: 60px;
+  }
+
+  &.lg {
+    height: 18px;
+  }
+
+  &.xl {
+    height: 24px;
+    width: 120px;
+  }
+}
+
+/**
+ * Skeleton circle (for token icons)
+ */
+.dex-skeleton-circle {
+  @include dex-skeleton;
+  border-radius: 50%;
+
+  &.sm {
+    width: 24px;
+    height: 24px;
+  }
+
+  &.md {
+    width: 32px;
+    height: 32px;
+  }
+
+  &.lg {
+    width: 48px;
+    height: 48px;
+  }
+}
+
+/**
+ * Skeleton box (for cards/panels)
+ */
+.dex-skeleton-box {
+  @include dex-skeleton;
+  border-radius: var(--border-radius-md, 12px);
+
+  &.input {
+    height: 48px;
+    width: 100%;
+  }
+
+  &.button {
+    height: 44px;
+    width: 100%;
+  }
+
+  &.card {
+    height: 120px;
+    width: 100%;
+  }
+
+  &.stat {
+    height: 60px;
+    width: 100%;
+  }
+}
+
+/**
+ * Skeleton pool card layout
+ */
+.dex-skeleton-pool-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: var(--surface-flat, rgba(255, 255, 255, 0.05));
+  border: 1px solid rgba(var(--ion-color-primary-rgb), 0.1);
+  border-radius: var(--border-radius-lg, 16px);
+
+  .skeleton-header {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .skeleton-tokens {
+    display: flex;
+
+    .dex-skeleton-circle:last-child {
+      margin-left: -8px;
+    }
+  }
+
+  .skeleton-stats {
+    display: flex;
+    gap: 16px;
+  }
+
+  .skeleton-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+  }
+}
+
+/**
+ * Skeleton swap panel layout
+ */
+.dex-skeleton-swap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  background: var(--surface-flat, rgba(255, 255, 255, 0.05));
+  border: 1px solid rgba(var(--ion-color-primary-rgb), 0.1);
+  border-radius: var(--border-radius-lg, 16px);
+
+  .skeleton-input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    background: rgba(var(--ion-color-primary-rgb), 0.05);
+    border-radius: var(--border-radius-md, 12px);
+  }
+
+  .skeleton-input-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .skeleton-swap-icon {
+    @include dex-skeleton;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    margin: 0 auto;
+  }
+}
+
+/**
+ * Skeleton order book layout
+ */
+.dex-skeleton-orderbook {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  .skeleton-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 8px;
+    background: rgba(var(--ion-color-primary-rgb), 0.03);
+    border-radius: var(--border-radius-sm, 8px);
+  }
+}
+
+// ─── Loading States ───────────────────────────────────────────────────────────
+
+/**
+ * Centered loading spinner with message
+ */
+.dex-loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 48px 24px;
+  min-height: 200px;
+
+  ion-spinner {
+    --color: var(--ion-color-primary);
+    width: 40px;
+    height: 40px;
+  }
+
+  .loading-text {
+    font-size: 14px;
+    color: var(--ion-color-medium);
+    text-align: center;
+  }
+
+  .loading-hint {
+    font-size: 12px;
+    color: var(--ion-color-medium);
+    opacity: 0.7;
+    text-align: center;
+  }
+}
+
+/**
+ * Inline loading (for buttons, small areas)
+ */
+.dex-loading-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ion-color-medium);
+  font-size: 13px;
+
+  ion-spinner {
+    --color: var(--ion-color-primary);
+    width: 16px;
+    height: 16px;
+  }
+}
+
+/**
+ * Progress bar for multi-step operations
+ */
+.dex-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 300px;
+
+  .progress-bar {
+    height: 4px;
+    background: rgba(var(--ion-color-primary-rgb), 0.1);
+    border-radius: var(--border-radius-full, 100px);
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--ion-color-primary);
+    border-radius: var(--border-radius-full, 100px);
+    transition: width 0.3s ease;
+    animation: dex-progress-pulse 2s ease-in-out infinite;
+  }
+
+  .progress-text {
+    font-size: 12px;
+    color: var(--ion-color-medium);
+    text-align: center;
+  }
+}
+
+@keyframes dex-progress-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+// ─── Empty States ─────────────────────────────────────────────────────────────
+
+/**
+ * Centered empty state with icon and message
+ */
+.dex-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 48px 24px;
+  text-align: center;
+
+  .empty-icon {
+    font-size: 64px;
+    color: var(--ion-color-primary);
+    opacity: 0.4;
+  }
+
+  .empty-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--ion-text-color);
+  }
+
+  .empty-message {
+    margin: 0;
+    font-size: 14px;
+    color: var(--ion-color-medium);
+    max-width: 320px;
+    line-height: 1.5;
+  }
+
+  .empty-action {
+    margin-top: 8px;
+    padding: 12px 24px;
+    background: rgba(var(--ion-color-primary-rgb), 0.15);
+    border: 1px solid var(--ion-color-primary);
+    border-radius: var(--border-radius-md, 12px);
+    color: var(--ion-color-primary);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover {
+      background: rgba(var(--ion-color-primary-rgb), 0.25);
+      transform: translateY(-1px);
+    }
+
+    &:active {
+      transform: translateY(0);
+    }
+  }
+}
+
+/**
+ * Compact empty state for smaller areas
+ */
+.dex-empty-compact {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 24px 16px;
+  text-align: center;
+
+  ion-icon {
+    font-size: 32px;
+    color: var(--ion-color-medium);
+    opacity: 0.5;
+  }
+
+  .empty-text {
+    font-size: 13px;
+    color: var(--ion-color-medium);
+  }
+}
+
+// ─── Error States ─────────────────────────────────────────────────────────────
+
+/**
+ * Error banner with retry action
+ */
+.dex-error-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: rgba(var(--ion-color-danger-rgb), 0.1);
+  border: 1px solid rgba(var(--ion-color-danger-rgb), 0.3);
+  border-radius: var(--border-radius-md, 12px);
+  animation: dex-error-shake 0.4s ease;
+
+  .error-icon {
+    font-size: 24px;
+    color: var(--ion-color-danger);
+    flex-shrink: 0;
+  }
+
+  .error-content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .error-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ion-text-color);
+    margin: 0 0 2px;
+  }
+
+  .error-message {
+    font-size: 12px;
+    color: var(--ion-color-medium);
+    margin: 0;
+  }
+
+  .error-retry {
+    padding: 8px 16px;
+    background: rgba(var(--ion-color-danger-rgb), 0.15);
+    border: 1px solid var(--ion-color-danger);
+    border-radius: var(--border-radius-sm, 8px);
+    color: var(--ion-color-danger);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+
+    &:hover {
+      background: rgba(var(--ion-color-danger-rgb), 0.25);
+    }
+  }
+}
+
+@keyframes dex-error-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
+}
+
+/**
+ * Centered error state
+ */
+.dex-error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 48px 24px;
+  text-align: center;
+
+  .error-icon {
+    font-size: 48px;
+    color: var(--ion-color-danger);
+    opacity: 0.7;
+  }
+
+  .error-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--ion-text-color);
+  }
+
+  .error-message {
+    margin: 0;
+    font-size: 14px;
+    color: var(--ion-color-medium);
+    max-width: 320px;
+    line-height: 1.5;
+  }
+
+  .error-details {
+    font-family: var(--font-family-mono);
+    font-size: 11px;
+    color: var(--ion-color-medium);
+    background: rgba(var(--ion-color-danger-rgb), 0.05);
+    padding: 8px 12px;
+    border-radius: var(--border-radius-sm, 8px);
+    max-width: 100%;
+    overflow: auto;
+  }
+
+  .error-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .error-retry-btn {
+    padding: 12px 24px;
+    background: var(--ion-color-primary);
+    border: none;
+    border-radius: var(--border-radius-md, 12px);
+    color: var(--ion-color-primary-contrast);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+  }
+
+  .error-dismiss-btn {
+    padding: 12px 24px;
+    background: transparent;
+    border: 1px solid rgba(var(--ion-color-primary-rgb), 0.3);
+    border-radius: var(--border-radius-md, 12px);
+    color: var(--ion-color-medium);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover {
+      border-color: var(--ion-color-primary);
+      color: var(--ion-text-color);
+    }
+  }
+}
+
+// ─── Animation Utilities ──────────────────────────────────────────────────────
+
+/**
+ * Fade in animation
+ */
+.dex-fade-in {
+  animation: dex-fade-in 0.3s ease-out;
+}
+
+@keyframes dex-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/**
+ * Slide up fade animation
+ */
+.dex-slide-up {
+  animation: dex-slide-up 0.3s ease-out;
+}
+
+@keyframes dex-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/**
+ * Scale in animation
+ */
+.dex-scale-in {
+  animation: dex-scale-in 0.2s ease-out;
+}
+
+@keyframes dex-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/**
+ * Staggered list animation
+ * Apply to container with .dex-stagger, children get sequential delays
+ */
+.dex-stagger {
+  > * {
+    animation: dex-slide-up 0.3s ease-out backwards;
+
+    @for $i from 1 through 10 {
+      &:nth-child(#{$i}) {
+        animation-delay: #{($i - 1) * 50}ms;
+      }
+    }
+  }
+}
+
+/**
+ * Pulse animation for attention
+ */
+.dex-pulse {
+  animation: dex-pulse 2s ease-in-out infinite;
+}
+
+@keyframes dex-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+/**
+ * Success checkmark animation
+ */
+.dex-success-check {
+  animation: dex-success-bounce 0.5s ease-out;
+}
+
+@keyframes dex-success-bounce {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+// ─── Touch Interactions ───────────────────────────────────────────────────────
+
+/**
+ * Touch-optimized button/card
+ */
+.dex-touchable {
+  -webkit-tap-highlight-color: rgba(var(--ion-color-primary-rgb), 0.1);
+  touch-action: manipulation;
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    opacity 0.15s ease;
+
+  &:active {
+    transform: scale(0.98);
+    opacity: 0.9;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      transform: translateY(-2px);
+    }
+
+    &:active {
+      transform: translateY(0) scale(0.99);
+    }
+  }
+}
+
+// ─── Status Indicators ────────────────────────────────────────────────────────
+
+/**
+ * Status dot
+ */
+.dex-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+
+  &.pending {
+    background: var(--ion-color-warning);
+    animation: dex-pulse 1.5s ease-in-out infinite;
+  }
+
+  &.success {
+    background: var(--ion-color-success);
+  }
+
+  &.error {
+    background: var(--ion-color-danger);
+  }
+
+  &.loading {
+    background: var(--ion-color-primary);
+    animation: dex-pulse 1s ease-in-out infinite;
+  }
+}
+
+/**
+ * Price change indicator
+ */
+.dex-price-change {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+
+  &.positive {
+    color: var(--ion-color-success);
+  }
+
+  &.negative {
+    color: var(--ion-color-danger);
+  }
+
+  &.neutral {
+    color: var(--ion-color-medium);
+  }
+
+  ion-icon {
+    font-size: 14px;
+  }
+}
+
+// ─── Responsive Utilities ─────────────────────────────────────────────────────
+
+/**
+ * Hide on mobile
+ */
+.dex-hide-mobile {
+  @media (max-width: 767px) {
+    display: none !important;
+  }
+}
+
+/**
+ * Hide on desktop
+ */
+.dex-hide-desktop {
+  @media (min-width: 768px) {
+    display: none !important;
+  }
+}
+
+/**
+ * Stack on mobile
+ */
+.dex-stack-mobile {
+  @media (max-width: 767px) {
+    flex-direction: column !important;
+  }
+}

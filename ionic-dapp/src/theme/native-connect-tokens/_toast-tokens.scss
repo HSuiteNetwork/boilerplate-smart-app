@@ -1,0 +1,68 @@
+/**
+ * Toast Component Tokens
+ * @compodoc
+ * Token definitions for toast notifications.
+ * Ensures consistent appearance across all themes and platforms.
+ *
+ * Usage:
+ * - All toast styles should consume these tokens
+ * - Automatically adapts to light/dark themes
+ * - Chrome extension compatible
+ */
+
+:root {
+  /* ============================================
+     TOAST SIZING TOKENS
+     ============================================ */
+
+  --token-toast-min-width: 300px;
+  --token-toast-max-width: 90vw;
+  --token-toast-border-radius: var(--token-radius-3, 12px);
+  --token-toast-padding: var(--token-space-4);
+
+  /* ============================================
+     TOAST TYPOGRAPHY TOKENS
+     ============================================ */
+
+  --token-toast-font-size: var(--token-font-size-2, 14px);
+  --token-toast-font-weight: var(--token-font-weight-medium, 500);
+  --token-toast-line-height: var(--token-line-height-relaxed, 1.6);
+
+  /* ============================================
+     TOAST ICON TOKENS
+     ============================================ */
+
+  --token-toast-icon-size: 24px;
+
+  /* ============================================
+     TOAST POSITIONING TOKENS
+     ============================================ */
+
+  --token-toast-position-top: 16px;
+  --token-toast-position-bottom: 16px;
+
+  /* ============================================
+     TOAST Z-INDEX
+     ============================================ */
+
+  --token-toast-z-index: var(--token-z-toast, 1600);
+}
+
+/**
+ * Platform-specific toast adjustments
+ */
+body.platform-extension {
+  /* Tighter positioning in extension popup */
+  --token-toast-position-top: 8px;
+  --token-toast-max-width: calc(100vw - 16px);
+  --token-toast-z-index: 2100;
+}
+
+/* Mobile adjustments */
+@media (max-width: 576px) {
+  :root {
+    --token-toast-min-width: 280px;
+    --token-toast-max-width: 95vw;
+    --token-toast-font-size: var(--token-font-size-1, 13px);
+  }
+}

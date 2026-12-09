@@ -1,0 +1,62 @@
+import { HttpException, HttpStatus } from '@nestjs/common';
+
+/**
+ * Custom API Exception Codes
+ */
+export enum ApiErrorCode {
+  // Authentication & Authorization
+  INVALID_API_KEY = 'INVALID_API_KEY',
+  MISSING_API_KEY = 'MISSING_API_KEY',
+  RATE_LIMIT_EXCEEDED = 'RATE_LIMIT_EXCEEDED',
+  
+  // Chain & Network
+  UNSUPPORTED_CHAIN = 'UNSUPPORTED_CHAIN',
+  CHAIN_CONNECTION_FAILED = 'CHAIN_CONNECTION_FAILED',
+  NETWORK_TIMEOUT = 'NETWORK_TIMEOUT',
+  
+  // Account Operations
+  ACCOUNT_NOT_FOUND = 'ACCOUNT_NOT_FOUND',
+  ACCOUNT_CREATION_FAILED = 'ACCOUNT_CREATION_FAILED',
+  INSUFFICIENT_BALANCE = 'INSUFFICIENT_BALANCE',
+  
+  // Token Operations
+  TOKEN_NOT_FOUND = 'TOKEN_NOT_FOUND',
+  TOKEN_CREATION_FAILED = 'TOKEN_CREATION_FAILED',
+  TOKEN_OPERATION_FAILED = 'TOKEN_OPERATION_FAILED',
+  TOKEN_FROZEN = 'TOKEN_FROZEN',
+  TOKEN_PAUSED = 'TOKEN_PAUSED',
+  KYC_NOT_ENABLED = 'KYC_NOT_ENABLED',
+  
+  // Transfer Operations
+  TRANSFER_FAILED = 'TRANSFER_FAILED',
+  TRANSACTION_NOT_FOUND = 'TRANSACTION_NOT_FOUND',
+  INVALID_TRANSACTION = 'INVALID_TRANSACTION',
+  
+  // Validation
+  VALIDATION_FAILED = 'VALIDATION_FAILED',
+  INVALID_FORMAT = 'INVALID_FORMAT',
+  
+  // Async operations (SDK 12 waited creates)
+  OPERATION_PENDING = 'OPERATION_PENDING',
+  OPERATION_ABORTED = 'OPERATION_ABORTED',
+  OPERATION_RESULT_INVALID = 'OPERATION_RESULT_INVALID',
+
+  // System
+  SERVICE_UNAVAILABLE = 'SERVICE_UNAVAILABLE',
+  INTERNAL_SERVER_ERROR = 'INTERNAL_SERVER_ERROR',
+  CONFIGURATION_ERROR = 'CONFIGURATION_ERROR',
+}
+
+/**
+ * Base API Exception Class
+ */
+export class ApiException extends HttpException {
+  constructor(
+    public readonly errorCode: ApiErrorCode,
+    message: string,
+    statusCode: HttpStatus = HttpStatus.BAD_REQUEST,
+    public readonly details?: any
+  ) {
+    super(message, statusCode);
+  }
+}

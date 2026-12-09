@@ -1,0 +1,18 @@
+{
+  "$schema": "https://raw.githubusercontent.com/compodoc/compodoc/develop/src/options.json",
+  "name": "HSuite Ecosystem",
+  "output": "dist/docs",
+  "theme": "stripe",
+  "language": "en-US",
+  "disableSourceCode": false,
+  "disableDomTree": false,
+  "disableTemplateTab": false,
+  "disableStyleTab": true,
+  "disableGraph": false,
+  "disableCoverage": false,
+  "disablePrivate": false,
+  "disableInternal": false,
+  "disableProtected": false,
+  "disableLifeCycleHooks": false,
+  "hideGenerator": false
+}

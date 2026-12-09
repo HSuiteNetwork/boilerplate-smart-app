@@ -1,0 +1,16 @@
+# Standalone pnpm boundary for this smart-app.
+#
+# WHY: if this app is ever nested inside another pnpm workspace, pnpm walks
+# up to that parent root and can resolve `@hsuite/smart-engines-sdk` against
+# a STALE hoisted copy pinned for unrelated reasons in the parent graph —
+# even though this app's package.json pins its own version. A version
+# mismatch then surfaces as a `TS2339` on the `BaasClient` surface at
+# jest/build time.
+#
+# An empty `packages` list tells pnpm "this directory IS itself a
+# workspace root; do not walk up further." Combined with a local
+# `pnpm-lock.yaml`, this makes `pnpm install --frozen-lockfile` (and
+# `pnpm test` / `pnpm build`) deterministic against the SDK version pinned
+# in this app's own package.json. Harmless when the repo is standalone;
+# load-bearing the moment it is vendored into a larger workspace.
+packages: []

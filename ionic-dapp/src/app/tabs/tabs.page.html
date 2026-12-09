@@ -1,0 +1,35 @@
+<!-- One navbar, dual-host: the same docked bar renders on desktop, mobile
+     (collapses to a sheet under the bar via the component's ResizeObserver), and —
+     later — embedded in the wallet. Host controls are projected into [end]. -->
+<div class="navbar-fixed">
+  <hs-app-navbar
+    [items]="tabs"
+    [activeId]="activeId"
+    logoSrc="assets/icon/hsuite_colored.svg"
+    logoText="Boilerplate"
+    [logoClickable]="true"
+    (itemSelect)="onSelectTab($event)"
+    (logoClick)="goHome()"
+  >
+    <div end class="end-controls">
+      <app-transport-status-indicator [compact]="isMobile"></app-transport-status-indicator>
+      <hsuite-wallet-button [compact]="isMobile"></hsuite-wallet-button>
+      <button
+        class="theme-btn"
+        (click)="themeService.toggleTheme()"
+        [title]="themeService.isDark() ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
+        [attr.aria-label]="themeService.isDark() ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
+      >
+        <ion-icon [name]="themeService.isDark() ? 'sunny-outline' : 'moon-outline'"></ion-icon>
+      </button>
+    </div>
+  </hs-app-navbar>
+</div>
+
+<!-- The router outlet. The bottom tab bar is plumbing only (hidden) — navigation
+     happens through the navbar above and its collapsed sheet. -->
+<ion-tabs>
+  <ion-tab-bar slot="bottom" style="display: none;">
+    <ion-tab-button *ngFor="let tab of tabs" [tab]="tab.id"></ion-tab-button>
+  </ion-tab-bar>
+</ion-tabs>

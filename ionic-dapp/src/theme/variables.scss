@@ -1,0 +1,718 @@
+// For information on how to create your own theme, please see:
+// http://ionicframework.com/docs/theming/
+
+/**
+ * Ionic Variables and Theming
+ * -----------------------------------------------------
+ * Custom theme configuration for HSuite Native Connect dApp
+ */
+
+/**
+ * Light Mode (Default)
+ * -----------------------------------------------------
+ */
+:root {
+  /** Primary color - main brand color **/
+  --ion-color-primary: #3880ff;
+  --ion-color-primary-rgb: 56, 128, 255;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #3171e0;
+  --ion-color-primary-tint: #4c8dff;
+
+  /** Secondary color - accent color **/
+  --ion-color-secondary: #3dc2ff;
+  --ion-color-secondary-rgb: 61, 194, 255;
+  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  --ion-color-secondary-shade: #36abe0;
+  --ion-color-secondary-tint: #50c8ff;
+
+  /** Tertiary color - additional accent **/
+  --ion-color-tertiary: #5260ff;
+  --ion-color-tertiary-rgb: 82, 96, 255;
+  --ion-color-tertiary-contrast: #ffffff;
+  --ion-color-tertiary-contrast-rgb: 255, 255, 255;
+  --ion-color-tertiary-shade: #4854e0;
+  --ion-color-tertiary-tint: #6370ff;
+
+  /** Success color - positive actions **/
+  --ion-color-success: #2dd36f;
+  --ion-color-success-rgb: 45, 211, 111;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #28ba62;
+  --ion-color-success-tint: #42d77d;
+
+  /** Warning color - caution **/
+  --ion-color-warning: #ffc409;
+  --ion-color-warning-rgb: 255, 196, 9;
+  --ion-color-warning-contrast: #000000;
+  --ion-color-warning-contrast-rgb: 0, 0, 0;
+  --ion-color-warning-shade: #e0ac08;
+  --ion-color-warning-tint: #ffca22;
+
+  /** Danger color - errors and destructive actions **/
+  --ion-color-danger: #eb445a;
+  --ion-color-danger-rgb: 235, 68, 90;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #cf3c4f;
+  --ion-color-danger-tint: #ed576b;
+
+  /** Dark color - text and dark elements **/
+  --ion-color-dark: #222428;
+  --ion-color-dark-rgb: 34, 36, 40;
+  --ion-color-dark-contrast: #ffffff;
+  --ion-color-dark-contrast-rgb: 255, 255, 255;
+  --ion-color-dark-shade: #1e2023;
+  --ion-color-dark-tint: #383a3e;
+
+  /** Medium color - medium contrast elements **/
+  --ion-color-medium: #92949c;
+  --ion-color-medium-rgb: 146, 148, 156;
+  --ion-color-medium-contrast: #ffffff;
+  --ion-color-medium-contrast-rgb: 255, 255, 255;
+  --ion-color-medium-shade: #808289;
+  --ion-color-medium-tint: #9d9fa6;
+
+  /** Light color - light backgrounds **/
+  --ion-color-light: #d0d2d6;
+  --ion-color-light-rgb: 208, 210, 214;
+  --ion-color-light-contrast: #000000;
+  --ion-color-light-contrast-rgb: 0, 0, 0;
+  --ion-color-light-shade: #d7d8da;
+  --ion-color-light-tint: #f5f6f9;
+
+  /** Background colors **/
+  --ion-background-color: #ffffff;
+  --ion-background-color-rgb: 255, 255, 255;
+
+  --ion-text-color: #000000;
+  --ion-text-color-rgb: 0, 0, 0;
+
+  /** Stepped colors for gradients **/
+  --ion-color-step-50: #f2f2f2;
+  --ion-color-step-100: #e6e6e6;
+  --ion-color-step-150: #d9d9d9;
+  --ion-color-step-200: #cccccc;
+  --ion-color-step-250: #bfbfbf;
+  --ion-color-step-300: #b3b3b3;
+  --ion-color-step-350: #a6a6a6;
+  --ion-color-step-400: #999999;
+  --ion-color-step-450: #8c8c8c;
+  --ion-color-step-500: #808080;
+  --ion-color-step-550: #737373;
+  --ion-color-step-600: #666666;
+  --ion-color-step-650: #595959;
+  --ion-color-step-700: #4d4d4d;
+  --ion-color-step-750: #404040;
+  --ion-color-step-800: #333333;
+  --ion-color-step-850: #262626;
+  --ion-color-step-900: #1a1a1a;
+  --ion-color-step-950: #0d0d0d;
+
+  /** Component backgrounds **/
+  --ion-item-background: #ffffff;
+  --ion-card-background: #ffffff;
+  --ion-toolbar-background: #f8f8f8;
+  --ion-tab-bar-background: #f8f8f8;
+
+  /** Borders **/
+  --ion-border-color: #d7d8da;
+
+  /** Custom SDK variables for light mode **/
+  --ion-box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  --ion-border-radius: 12px;
+  --ion-padding: 16px;
+  --ion-margin: 8px;
+  --ion-font-size: 1rem;
+
+  /** Surface and border tokens (required by SDK components) **/
+  --surface-flat: rgba(0, 0, 0, 0.04);
+  --surface-flat-hover: rgba(0, 0, 0, 0.08);
+  --surface-flat-active: rgba(0, 0, 0, 0.12);
+  --border-flat: rgba(0, 0, 0, 0.12);
+  --border-flat-hover: rgba(0, 0, 0, 0.2);
+
+  /** Glass effect background **/
+  --glass-background: rgba(255, 255, 255, 0.95);
+  --backdrop-blur: blur(10px);
+
+  /** Shadow tokens (required by SDK components) **/
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 2px 4px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 4px 8px rgba(0, 0, 0, 0.15);
+  --shadow-xl: 0 8px 16px rgba(0, 0, 0, 0.2);
+  --shadow-2xl: 0 12px 24px rgba(0, 0, 0, 0.25);
+  --shadow-inset: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+
+  /** Transition tokens **/
+  --transition-all: all 0.2s ease;
+  --duration-fast: 150ms;
+  --duration-normal: 200ms;
+  --duration-slow: 300ms;
+
+  /** Button tokens **/
+  --button-padding: 12px 24px;
+  --button-hover-scale: 1.02;
+  --button-press-scale: 0.98;
+
+  /** Gradient tokens **/
+  --gradient-primary: linear-gradient(135deg, var(--ion-color-primary) 0%, var(--ion-color-secondary) 100%);
+
+  /** Typography tokens **/
+  --line-height-tight: 1.2;
+  --line-height-normal: 1.4;
+  --line-height-relaxed: 1.6;
+  --letter-spacing-tight: -0.5px;
+
+  /** Border radius tokens **/
+  --border-radius-xs: 4px;
+  --border-radius-sm: 6px;
+  --border-radius-md: 8px;
+  --border-radius-lg: 12px;
+  --border-radius-xl: 16px;
+
+  /** Border width tokens **/
+  --border-width-thin: 1px;
+  --border-width-medium: 2px;
+
+  /** Spacing tokens **/
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 20px;
+  --space-2xl: 24px;
+  --space-3xl: 32px;
+
+  /** Font size tokens **/
+  --font-size-xs: 10px;
+  --font-size-sm: 12px;
+  --font-size-md: 14px;
+  --font-size-lg: 16px;
+  --font-size-xl: 18px;
+  --font-size-2xl: 20px;
+  --font-size-3xl: 24px;
+
+  /** Font weight tokens **/
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+}
+
+/**
+ * Dark Mode
+ * -----------------------------------------------------
+ * Activated when body has .dark class
+ */
+body.dark {
+  /** Primary color - brightened for dark mode **/
+  --ion-color-primary: #4a9eff;
+  --ion-color-primary-rgb: 74, 158, 255;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #4189e0;
+  --ion-color-primary-tint: #5ca8ff;
+
+  /** Secondary color **/
+  --ion-color-secondary: #50c8ff;
+  --ion-color-secondary-rgb: 80, 200, 255;
+  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  --ion-color-secondary-shade: #46b0e0;
+  --ion-color-secondary-tint: #62ceff;
+
+  /** Tertiary color **/
+  --ion-color-tertiary: #6a64ff;
+  --ion-color-tertiary-rgb: 106, 100, 255;
+  --ion-color-tertiary-contrast: #ffffff;
+  --ion-color-tertiary-contrast-rgb: 255, 255, 255;
+  --ion-color-tertiary-shade: #5d58e0;
+  --ion-color-tertiary-tint: #7974ff;
+
+  /** Success color **/
+  --ion-color-success: #2fdf75;
+  --ion-color-success-rgb: 47, 223, 117;
+  --ion-color-success-contrast: #000000;
+  --ion-color-success-contrast-rgb: 0, 0, 0;
+  --ion-color-success-shade: #29c467;
+  --ion-color-success-tint: #44e283;
+
+  /** Warning color **/
+  --ion-color-warning: #ffd534;
+  --ion-color-warning-rgb: 255, 213, 52;
+  --ion-color-warning-contrast: #000000;
+  --ion-color-warning-contrast-rgb: 0, 0, 0;
+  --ion-color-warning-shade: #e0bb2e;
+  --ion-color-warning-tint: #ffd948;
+
+  /** Danger color **/
+  --ion-color-danger: #ff4961;
+  --ion-color-danger-rgb: 255, 73, 97;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #e04055;
+  --ion-color-danger-tint: #ff5b71;
+
+  /** Dark color - inverted in dark mode **/
+  --ion-color-dark: #f4f5f8;
+  --ion-color-dark-rgb: 244, 245, 248;
+  --ion-color-dark-contrast: #000000;
+  --ion-color-dark-contrast-rgb: 0, 0, 0;
+  --ion-color-dark-shade: #d7d8da;
+  --ion-color-dark-tint: #f5f6f9;
+
+  /** Medium color **/
+  --ion-color-medium: #989aa2;
+  --ion-color-medium-rgb: 152, 154, 162;
+  --ion-color-medium-contrast: #000000;
+  --ion-color-medium-contrast-rgb: 0, 0, 0;
+  --ion-color-medium-shade: #86888f;
+  --ion-color-medium-tint: #a2a4ab;
+
+  /** Light color - inverted in dark mode **/
+  --ion-color-light: #1a1c20;
+  --ion-color-light-rgb: 26, 28, 32;
+  --ion-color-light-contrast: #ffffff;
+  --ion-color-light-contrast-rgb: 255, 255, 255;
+  --ion-color-light-shade: #1e2023;
+  --ion-color-light-tint: #383a3e;
+
+  /** Background colors - dark **/
+  --ion-background-color: #121212;
+  --ion-background-color-rgb: 18, 18, 18;
+
+  --ion-text-color: #ffffff;
+  --ion-text-color-rgb: 255, 255, 255;
+
+  /** Stepped colors - inverted for dark mode **/
+  --ion-color-step-50: #0d0d0d;
+  --ion-color-step-100: #1a1a1a;
+  --ion-color-step-150: #262626;
+  --ion-color-step-200: #333333;
+  --ion-color-step-250: #404040;
+  --ion-color-step-300: #4d4d4d;
+  --ion-color-step-350: #595959;
+  --ion-color-step-400: #666666;
+  --ion-color-step-450: #737373;
+  --ion-color-step-500: #808080;
+  --ion-color-step-550: #8c8c8c;
+  --ion-color-step-600: #999999;
+  --ion-color-step-650: #a6a6a6;
+  --ion-color-step-700: #b3b3b3;
+  --ion-color-step-750: #bfbfbf;
+  --ion-color-step-800: #cccccc;
+  --ion-color-step-850: #d9d9d9;
+  --ion-color-step-900: #e6e6e6;
+  --ion-color-step-950: #f2f2f2;
+
+  /** Component backgrounds - dark **/
+  --ion-item-background: #1e1e1e;
+  --ion-card-background: #1e1e1e;
+  --ion-toolbar-background: #1f1f1f;
+  --ion-tab-bar-background: #1f1f1f;
+
+  /** Borders - dark **/
+  --ion-border-color: #222222;
+
+  /** Custom SDK variables for dark mode **/
+  --ion-box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  --ion-border-radius: 12px;
+  --ion-padding: 16px;
+  --ion-margin: 8px;
+  --ion-font-size: 1rem;
+
+  /** Surface and border tokens (required by SDK components) **/
+  --surface-flat: rgba(255, 255, 255, 0.06);
+  --surface-flat-hover: rgba(255, 255, 255, 0.1);
+  --surface-flat-active: rgba(255, 255, 255, 0.15);
+  --border-flat: rgba(255, 255, 255, 0.15);
+  --border-flat-hover: rgba(255, 255, 255, 0.25);
+
+  /** Glass effect background **/
+  --glass-background: rgba(18, 18, 18, 0.95);
+  --backdrop-blur: blur(10px);
+
+  /** Shadow tokens (stronger for dark mode) **/
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 2px 4px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 4px 8px rgba(0, 0, 0, 0.4);
+  --shadow-xl: 0 8px 16px rgba(0, 0, 0, 0.5);
+  --shadow-2xl: 0 12px 24px rgba(0, 0, 0, 0.6);
+  --shadow-inset: inset 0 1px 2px rgba(255, 255, 255, 0.05);
+
+  /** Transition tokens (same for both modes) **/
+  --transition-all: all 0.2s ease;
+  --duration-fast: 150ms;
+  --duration-normal: 200ms;
+  --duration-slow: 300ms;
+
+  /** Button tokens **/
+  --button-padding: 12px 24px;
+  --button-hover-scale: 1.02;
+  --button-press-scale: 0.98;
+
+  /** Gradient tokens **/
+  --gradient-primary: linear-gradient(135deg, var(--ion-color-primary) 0%, var(--ion-color-secondary) 100%);
+
+  /** Typography tokens **/
+  --line-height-tight: 1.2;
+  --line-height-normal: 1.4;
+  --line-height-relaxed: 1.6;
+  --letter-spacing-tight: -0.5px;
+
+  /** Border radius tokens **/
+  --border-radius-xs: 4px;
+  --border-radius-sm: 6px;
+  --border-radius-md: 8px;
+  --border-radius-lg: 12px;
+  --border-radius-xl: 16px;
+
+  /** Border width tokens **/
+  --border-width-thin: 1px;
+  --border-width-medium: 2px;
+
+  /** Spacing tokens **/
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 20px;
+  --space-2xl: 24px;
+  --space-3xl: 32px;
+
+  /** Font size tokens **/
+  --font-size-xs: 10px;
+  --font-size-sm: 12px;
+  --font-size-md: 14px;
+  --font-size-lg: 16px;
+  --font-size-xl: 18px;
+  --font-size-2xl: 20px;
+  --font-size-3xl: 24px;
+
+  /** Font weight tokens **/
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+}
+
+/**
+ * Additional enhancements for better transitions
+ */
+* {
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+/* Disable transitions for theme FAB to avoid flicker */
+ion-fab, ion-fab-button, ion-fab-list {
+  transition: none !important;
+}
+
+/**
+ * Account Selector Component Theme Variables
+ * -----------------------------------------------------
+ * Comprehensive theming system for wallet-account-selector component
+ * All visual aspects can be customized via these CSS custom properties
+ */
+:root {
+  /* ===== Layout & Structure ===== */
+  --account-selector-modal-max-width: 600px;
+  --account-selector-modal-max-height: 80vh;
+  --account-selector-modal-border-radius: 16px;
+  --account-selector-content-border-radius: 12px;
+  --account-selector-item-border-radius: 10px;
+  --account-selector-badge-border-radius: 6px;
+
+  /* ===== Spacing Scale ===== */
+  --account-selector-spacing-xs: 4px;
+  --account-selector-spacing-sm: 8px;
+  --account-selector-spacing-md: 12px;
+  --account-selector-spacing-lg: 16px;
+  --account-selector-spacing-xl: 20px;
+  --account-selector-spacing-2xl: 24px;
+
+  /* ===== Typography ===== */
+  --account-selector-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --account-selector-font-size-xs: 10px;
+  --account-selector-font-size-sm: 12px;
+  --account-selector-font-size-base: 14px;
+  --account-selector-font-size-md: 16px;
+  --account-selector-font-size-lg: 20px;
+  --account-selector-font-size-xl: 24px;
+  --account-selector-font-weight-normal: 400;
+  --account-selector-font-weight-medium: 500;
+  --account-selector-font-weight-semibold: 600;
+  --account-selector-font-weight-bold: 700;
+  --account-selector-line-height-tight: 1.2;
+  --account-selector-line-height-normal: 1.5;
+
+  /* ===== Colors - Backgrounds (LIGHT MODE DEFAULTS) ===== */
+  --account-selector-modal-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.98), rgba(250, 250, 250, 0.99));
+  --account-selector-header-bg: rgba(0, 0, 0, 0.03);
+  --account-selector-footer-bg: rgba(0, 0, 0, 0.03);
+  --account-selector-content-bg: transparent;
+  --account-selector-item-bg: rgba(0, 0, 0, 0.03);
+  --account-selector-item-bg-hover: rgba(0, 0, 0, 0.06);
+  --account-selector-item-bg-selected: rgba(var(--ion-color-primary-rgb), 0.08);
+  --account-selector-ledger-header-bg: rgba(var(--ion-color-primary-rgb), 0.08);
+  --account-selector-ledger-header-bg-hover: rgba(var(--ion-color-primary-rgb), 0.12);
+  --account-selector-add-account-bg: rgba(var(--ion-color-primary-rgb), 0.05);
+  --account-selector-add-account-bg-hover: rgba(var(--ion-color-primary-rgb), 0.08);
+
+  /* ===== Colors - Text (LIGHT MODE DEFAULTS) ===== */
+  --account-selector-text-primary: #1a1a1a;
+  --account-selector-text-secondary: rgba(0, 0, 0, 0.6);
+  --account-selector-text-tertiary: rgba(0, 0, 0, 0.45);
+  --account-selector-text-selected: var(--ion-color-primary);
+  --account-selector-text-on-primary: var(--ion-color-primary);
+
+  /* ===== Colors - Borders (LIGHT MODE DEFAULTS) ===== */
+  --account-selector-border-color: rgba(0, 0, 0, 0.12);
+  --account-selector-border-color-hover: rgba(0, 0, 0, 0.2);
+  --account-selector-border-color-focus: rgba(var(--ion-color-primary-rgb), 0.5);
+  --account-selector-border-color-selected: rgba(var(--ion-color-primary-rgb), 0.3);
+  --account-selector-ledger-border: rgba(var(--ion-color-primary-rgb), 0.3);
+  --account-selector-add-account-border: rgba(var(--ion-color-primary-rgb), 0.3);
+
+  /* ===== Shadows (LIGHT MODE DEFAULTS) ===== */
+  --account-selector-shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.08);
+  --account-selector-shadow-md: 0 3px 6px rgba(0, 0, 0, 0.1);
+  --account-selector-shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.12);
+  --account-selector-shadow-inset: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+  --account-selector-shadow-modal: 0 8px 32px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(0, 0, 0, 0.05);
+
+  /* ===== Interactive Elements ===== */
+  --account-selector-radio-size: 20px;
+  --account-selector-radio-border: 2px solid rgba(var(--ion-color-light-rgb), 0.3);
+  --account-selector-radio-border-color: rgba(0, 0, 0, 0.3);
+  --account-selector-radio-bg-selected: var(--ion-color-primary);
+  --account-selector-radio-inner-size: 10px;
+  --account-selector-button-height: 36px;
+  --account-selector-button-height-lg: 44px;
+  --account-selector-touch-target-min: 44px;
+
+  /* ===== Icons & Logos ===== */
+  --account-selector-logo-size: 32px;
+  --account-selector-logo-size-sm: 24px;
+  --account-selector-logo-border-radius: 6px;
+  --account-selector-logo-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  --account-selector-icon-size: 18px;
+  --account-selector-icon-size-lg: 24px;
+
+  /* ===== Badges ===== */
+  --account-selector-badge-font-size: 10px;
+  --account-selector-badge-padding: 3px 8px;
+  --account-selector-badge-bg-testnet: var(--ion-color-warning);
+  --account-selector-badge-bg-mainnet: var(--ion-color-success);
+  --account-selector-badge-bg-previewnet: var(--ion-color-tertiary);
+  --account-selector-badge-bg-medium: var(--ion-color-medium);
+
+  /* ===== Transitions & Animations ===== */
+  --account-selector-transition-fast: 0.15s ease;
+  --account-selector-transition-normal: 0.2s ease;
+  --account-selector-transition-slow: 0.3s ease;
+  --account-selector-transition-spring: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* ===== Z-Index ===== */
+  --account-selector-z-index-close: 10;
+  --account-selector-z-index-loading: 1000;
+
+  /* ===== Scrollbar ===== */
+  --account-selector-scrollbar-width: 8px;
+  --account-selector-scrollbar-track: rgba(var(--ion-color-light-rgb), 0.05);
+  --account-selector-scrollbar-thumb: rgba(var(--ion-color-light-rgb), 0.2);
+  --account-selector-scrollbar-thumb-hover: rgba(var(--ion-color-light-rgb), 0.3);
+}
+
+/**
+ * Dark Mode Overrides for Account Selector
+ * -----------------------------------------------------
+ * Restores dark mode styling
+ */
+body.dark {
+  /* Dark mode text - light on dark */
+  --account-selector-text-primary: #ffffff;
+  --account-selector-text-secondary: rgba(255, 255, 255, 0.7);
+  --account-selector-text-tertiary: rgba(255, 255, 255, 0.5);
+
+  /* Dark mode backgrounds */
+  --account-selector-modal-bg: linear-gradient(135deg, rgba(30, 30, 30, 0.98), rgba(15, 15, 15, 0.99));
+  --account-selector-header-bg: rgba(255, 255, 255, 0.05);
+  --account-selector-footer-bg: rgba(255, 255, 255, 0.05);
+  --account-selector-item-bg: rgba(255, 255, 255, 0.05);
+  --account-selector-item-bg-hover: rgba(255, 255, 255, 0.08);
+  --account-selector-item-bg-selected: rgba(var(--ion-color-primary-rgb), 0.1);
+  --account-selector-ledger-header-bg: rgba(var(--ion-color-primary-rgb), 0.15);
+  --account-selector-ledger-header-bg-hover: rgba(var(--ion-color-primary-rgb), 0.2);
+  --account-selector-add-account-bg: rgba(var(--ion-color-primary-rgb), 0.05);
+  --account-selector-add-account-bg-hover: rgba(var(--ion-color-primary-rgb), 0.1);
+
+  /* Dark mode borders */
+  --account-selector-border-color: rgba(255, 255, 255, 0.1);
+  --account-selector-border-color-hover: rgba(255, 255, 255, 0.2);
+  --account-selector-border-color-selected: rgba(var(--ion-color-primary-rgb), 0.3);
+  --account-selector-radio-border-color: rgba(255, 255, 255, 0.4);
+
+  /* Dark mode shadows - stronger */
+  --account-selector-shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.3);
+  --account-selector-shadow-md: 0 3px 8px rgba(0, 0, 0, 0.4);
+  --account-selector-shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.6);
+  --account-selector-shadow-inset: inset 0 1px 2px rgba(255, 255, 255, 0.1);
+  --account-selector-shadow-modal: 0 8px 32px rgba(0, 0, 0, 0.6), inset 0 1px 2px rgba(255, 255, 255, 0.1);
+}
+
+/**
+ * Wallet Components Theme Variables
+ * -----------------------------------------------------
+ * Comprehensive theming for all wallet-related components
+ * Provides consistent styling across wallet-connect-button,
+ * wallet-session-display, wallet-transaction-status, and
+ * wallet-connection-modal components
+ *
+ * LIGHT MODE DEFAULTS
+ */
+:root {
+  /* ===== Wallet Connect Button ===== */
+  --wallet-button-bg: var(--ion-color-primary);
+  --wallet-button-bg-hover: var(--ion-color-primary-shade);
+  --wallet-button-text: var(--ion-color-primary-contrast);
+  --wallet-button-radius: 12px;
+  --wallet-button-padding-vertical: 14px;
+  --wallet-button-padding-horizontal: 24px;
+  --wallet-button-font-weight: 600;
+  --wallet-button-font-size: 16px;
+  --wallet-button-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  --wallet-button-transition: all 0.2s ease;
+
+  /* ===== Session Display - LIGHT MODE ===== */
+  --wallet-session-bg: rgba(0, 0, 0, 0.03);
+  --wallet-session-border: rgba(0, 0, 0, 0.12);
+  --wallet-session-padding: 16px;
+  --wallet-session-gap: 12px;
+  --wallet-session-radius: 12px;
+  --wallet-session-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05), 0 2px 6px rgba(0, 0, 0, 0.08);
+  --wallet-session-icon-size: 28px;
+  --wallet-session-text-primary: #1a1a1a;
+  --wallet-session-text-secondary: rgba(0, 0, 0, 0.6);
+
+  /* ===== Account Items - LIGHT MODE ===== */
+  --wallet-account-bg: rgba(var(--ion-color-primary-rgb), 0.06);
+  --wallet-account-bg-hover: rgba(var(--ion-color-primary-rgb), 0.12);
+  --wallet-account-border-left: 3px solid var(--ion-color-tertiary);
+  --wallet-account-padding: 8px 12px;
+  --wallet-account-radius: 8px;
+  --wallet-account-font-family: monospace;
+  --wallet-account-font-size: 14px;
+
+  /* ===== Transaction Status - LIGHT MODE ===== */
+  --wallet-status-padding: 16px;
+  --wallet-status-gap: 12px;
+  --wallet-status-radius: 12px;
+  --wallet-status-icon-size: 32px;
+  --wallet-status-border-width: 4px;
+  --wallet-status-success-border: var(--ion-color-success);
+  --wallet-status-failed-border: var(--ion-color-danger);
+  --wallet-status-pending-border: var(--ion-color-primary);
+  --wallet-status-warning-border: var(--ion-color-warning);
+  --wallet-status-section-bg: rgba(0, 0, 0, 0.04);
+  --wallet-status-section-padding: 12px;
+  --wallet-status-section-radius: 8px;
+  --wallet-status-error-bg: rgba(var(--ion-color-danger-rgb), 0.08);
+  --wallet-status-error-border: 3px solid var(--ion-color-danger);
+
+  /* ===== Connection Modal - LIGHT MODE ===== */
+  --wallet-modal-step-size: 36px;
+  --wallet-modal-step-bg: rgba(0, 0, 0, 0.08);
+  --wallet-modal-step-bg-active: var(--ion-color-primary);
+  --wallet-modal-step-bg-completed: var(--ion-color-success);
+  --wallet-modal-step-border: rgba(0, 0, 0, 0.2);
+  --wallet-modal-step-line-width: 40px;
+  --wallet-modal-step-line-height: 2px;
+  --wallet-modal-step-icon-size: 20px;
+  --wallet-modal-option-bg: rgba(0, 0, 0, 0.03);
+  --wallet-modal-option-bg-hover: rgba(0, 0, 0, 0.06);
+  --wallet-modal-option-bg-selected: rgba(var(--ion-color-primary-rgb), 0.08);
+  --wallet-modal-option-border: rgba(0, 0, 0, 0.12);
+  --wallet-modal-option-border-selected: var(--ion-color-primary);
+  --wallet-modal-option-padding: 16px;
+  --wallet-modal-option-radius: 12px;
+  --wallet-modal-option-icon-size: 40px;
+  --wallet-modal-grid-gap: 12px;
+  --wallet-modal-grid-min-width: 200px;
+
+  /* ===== Badges ===== */
+  --wallet-badge-font-size: 10px;
+  --wallet-badge-padding: 3px 8px;
+  --wallet-badge-radius: 6px;
+  --wallet-badge-font-weight: 600;
+
+  /* ===== Spacing Scale (Wallet Components) ===== */
+  --wallet-spacing-xs: 4px;
+  --wallet-spacing-sm: 8px;
+  --wallet-spacing-md: 12px;
+  --wallet-spacing-lg: 16px;
+  --wallet-spacing-xl: 20px;
+  --wallet-spacing-2xl: 24px;
+
+  /* ===== Typography (Wallet Components) ===== */
+  --wallet-font-size-xs: 12px;
+  --wallet-font-size-sm: 13px;
+  --wallet-font-size-base: 14px;
+  --wallet-font-size-md: 16px;
+  --wallet-font-size-lg: 18px;
+  --wallet-font-weight-normal: 400;
+  --wallet-font-weight-medium: 500;
+  --wallet-font-weight-semibold: 600;
+  --wallet-line-height-tight: 1.3;
+  --wallet-line-height-normal: 1.4;
+  --wallet-line-height-relaxed: 1.6;
+
+  /* ===== Transitions ===== */
+  --wallet-transition-fast: 0.15s ease;
+  --wallet-transition-normal: 0.2s ease;
+  --wallet-transition-slow: 0.3s ease;
+  --wallet-transition-spring: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* ===== Shadows ===== */
+  --wallet-shadow-sm: inset 0 1px 2px rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.2), 0 2px 4px rgba(0, 0, 0, 0.1);
+  --wallet-shadow-md: inset 0 1px 2px rgba(255, 255, 255, 0.15), 0 2px 8px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.15);
+  --wallet-shadow-inset: inset 0 1px 2px rgba(255, 255, 255, 0.1);
+}
+
+/**
+ * Dark Mode Overrides for Wallet Components
+ * -----------------------------------------------------
+ * Restores dark mode styling for wallet components
+ */
+body.dark {
+  /* Session Display - DARK MODE */
+  --wallet-session-bg: rgba(255, 255, 255, 0.05);
+  --wallet-session-border: rgba(255, 255, 255, 0.1);
+  --wallet-session-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.1), 0 2px 6px rgba(0, 0, 0, 0.3);
+  --wallet-session-text-primary: #ffffff;
+  --wallet-session-text-secondary: rgba(255, 255, 255, 0.7);
+
+  /* Account Items - DARK MODE */
+  --wallet-account-bg: rgba(var(--ion-color-primary-rgb), 0.1);
+  --wallet-account-bg-hover: rgba(var(--ion-color-primary-rgb), 0.15);
+
+  /* Transaction Status - DARK MODE */
+  --wallet-status-section-bg: rgba(255, 255, 255, 0.05);
+  --wallet-status-error-bg: rgba(var(--ion-color-danger-rgb), 0.1);
+
+  /* Connection Modal - DARK MODE */
+  --wallet-modal-step-bg: rgba(255, 255, 255, 0.1);
+  --wallet-modal-step-border: rgba(255, 255, 255, 0.2);
+  --wallet-modal-option-bg: rgba(255, 255, 255, 0.05);
+  --wallet-modal-option-bg-hover: rgba(255, 255, 255, 0.08);
+  --wallet-modal-option-bg-selected: rgba(var(--ion-color-primary-rgb), 0.15);
+  --wallet-modal-option-border: rgba(255, 255, 255, 0.1);
+
+  /* Shadows - DARK MODE */
+  --wallet-shadow-sm: inset 0 1px 2px rgba(255, 255, 255, 0.05), 0 2px 6px rgba(0, 0, 0, 0.3);
+  --wallet-shadow-md: inset 0 1px 2px rgba(255, 255, 255, 0.1), 0 4px 12px rgba(0, 0, 0, 0.4);
+}

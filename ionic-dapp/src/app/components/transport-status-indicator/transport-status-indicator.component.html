@@ -1,0 +1,44 @@
+<!-- Transport Status Indicator -->
+<div [ngClass]="containerClasses()" *ngIf="isConnected()">
+  <!-- Status Icon -->
+  <div class="status-icon">
+    <ion-icon [name]="displayConfig().icon"></ion-icon>
+    <!-- Pulsing indicator for upgrading state -->
+    <span class="pulse-indicator" *ngIf="transportState() === 'upgrading'"></span>
+  </div>
+
+  <!-- Status Label (hidden in compact mode) -->
+  <span class="status-label" *ngIf="!compact()">
+    {{ displayConfig().label }}
+  </span>
+
+  <!-- Quality Bars -->
+  <div class="quality-bars" *ngIf="!compact()">
+    <span
+      *ngFor="let bar of qualityBars()"
+      class="quality-bar"
+      [ngClass]="bar.class"
+    ></span>
+  </div>
+
+  <!-- Tooltip (shown on hover when enabled) -->
+  <div class="tooltip" *ngIf="showTooltip()">
+    <div class="tooltip-content">
+      <div class="tooltip-header">
+        <ion-icon [name]="displayConfig().icon"></ion-icon>
+        <span>{{ displayConfig().label }}</span>
+      </div>
+      <p class="tooltip-description">{{ displayConfig().description }}</p>
+      <div class="tooltip-quality">
+        <span class="quality-label">Connection Quality:</span>
+        <div class="quality-bars">
+          <span
+            *ngFor="let bar of qualityBars()"
+            class="quality-bar"
+            [ngClass]="bar.class"
+          ></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

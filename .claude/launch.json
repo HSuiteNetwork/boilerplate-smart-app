@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "smart-app",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "smart-app", "run", "dev"],
+      "port": 3005
+    },
+    {
+      "name": "ionic-dapp",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "ionic-dapp", "start"],
+      "port": 8105
+    }
+  ]
+}

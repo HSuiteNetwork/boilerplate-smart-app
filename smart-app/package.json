@@ -1,0 +1,83 @@
+{
+  "name": "@smart-engines/boilerplate-smart-app",
+  "version": "1.7.0",
+  "license": "MIT",
+  "description": "Smart App - NestJS boilerplate for Smart Engines applications",
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "tsc",
+    "build:prod": "npm run clean && tsc --sourceMap false --declaration false --declarationMap false --removeComments",
+    "clean": "rm -rf dist",
+    "dev": "ts-node src/main.ts",
+    "lint": "eslint src",
+    "start": "node dist/main.js",
+    "test": "jest --passWithNoTests",
+    "test:cov": "jest --coverage",
+    "test:watch": "jest --watch",
+    "test:e2e": "jest --config jest.e2e.config.js --runInBand",
+    "fund-treasury": "node scripts/fund-treasury.js",
+    "docs": "compodoc -p tsconfig.build.json -c ../compodoc.base.json -d dist/docs --name 'HSuite Smart App Boilerplate'"
+  },
+  "dependencies": {
+    "@hsuite/smart-engines-sdk": "^13.0.1",
+    "@nestjs/common": "^11.1.14",
+    "@nestjs/config": "^3.1.1",
+    "@nestjs/core": "^11.1.14",
+    "@nestjs/platform-express": "^10.4.2",
+    "@nestjs/serve-static": "^5.0.4",
+    "@nestjs/swagger": "^7.4.2",
+    "@noble/curves": "^1.9.7",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.14.0",
+    "dotenv": "^16.3.1",
+    "reflect-metadata": "^0.2.0",
+    "ripple-keypairs": "^2.0.0",
+    "rxjs": "^7.8.1",
+    "swagger-ui-express": "^5.0.1",
+    "xrpl": "^4.0.0",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@babel/preset-env": "^7.29.7",
+    "@hashgraph/sdk": "^2.78.0",
+    "@nestjs/testing": "^11.1.19",
+    "@types/express": "^4.17.25",
+    "@types/jest": "^29.5.12",
+    "@types/long": "^4.0.2",
+    "@types/multer": "^2.0.0",
+    "@types/node": "^20.10.0",
+    "@typescript-eslint/eslint-plugin": "^8.18.0",
+    "@typescript-eslint/parser": "^8.18.0",
+    "eslint": "^9.16.0",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.4.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.3.3",
+    "typescript-eslint": "^8.18.0"
+  },
+  "overridesComment": {
+    "why two copies": "npm reads the top-level `overrides` (dev and CI: `npm install --legacy-peer-deps`, see .github/workflows/ci.yml, which resolves fresh with no lockfile). pnpm reads `pnpm.overrides` (the Dockerfile's production image, built from the committed pnpm-lock.yaml with --frozen-lockfile). Keep both lists identical: changing one silently un-pins the other path. pnpm-lock.yaml is the only lockfile and must be regenerated (`pnpm install --lockfile-only`) whenever these change, or the Docker build fails.",
+    "multer": "2.5.0. @nestjs/platform-express 10.4.x pins multer 2.0.2, which is vulnerable to the DoS highs GHSA-wc9g-mqfw-jrwm, GHSA-535w-7cp7-47q4 and GHSA-q7qp-rjg7-q26m (fixed only in 2.5.0). Remove once the installed @nestjs/platform-express itself depends on multer >=2.5.0.",
+    "protobufjs": "8.6.6. @hashgraph/sdk (a peer of @hsuite/smart-engines-sdk) pins protobufjs 8.0.0 (critical CVE-2026-41242), and @hashgraph/proto / @grpc/proto-loader ask for 7.x. 8.6.6 clears that critical plus the moderates GHSA-94rc-8x27-4472, GHSA-f38q-mgvj-vph7, GHSA-jfj6-75fj-8934 and GHSA-j3f2-48v5-ccww. Remove once @hashgraph/sdk depends on protobufjs >=8.6.6, or the SDK makes @hashgraph/sdk an optional peer.",
+    "@grpc/grpc-js": "1.13.7. @hashgraph/sdk pins @grpc/grpc-js 1.12.6, which is vulnerable to the high GHSA-m9gg-hp2v-232j and the low GHSA-f596-whhp-79r4 (both fixed in 1.13.6). Remove under the same condition as protobufjs.",
+    "ws": "8.21.0. react-native's tree (react-native, metro, react-devtools-core; reached through the @hashgraph/sdk peer) asks for ws ^7, and the high GHSA-96hv-2xvq-fx4p is fixed only in 7.5.11 / 8.21.0. Remove once every ws parent's range floors at a fixed version.",
+    "lodash": "4.18.1. @nestjs/config 3.3.0 and @nestjs/swagger 7.4.2 pin lodash 4.17.21, which is vulnerable to the high GHSA-r5fr-rjxr-66jc (_.template code injection). Pinned at 4.18.1 rather than 4.18.0, which npm deprecates as a bad release. Remove once both depend on lodash >=4.18.1."
+  },
+  "overrides": {
+    "protobufjs": "8.6.6",
+    "ws": "8.21.0",
+    "multer": "2.5.0",
+    "@grpc/grpc-js": "1.13.7",
+    "lodash": "4.18.1"
+  },
+  "pnpm": {
+    "comment": "Mirror of the top-level `overrides` — see overridesComment. pnpm ignores npm's top-level key, so the production container build (Dockerfile → pnpm install --prod --frozen-lockfile) needs its own copy.",
+    "overrides": {
+      "protobufjs": "8.6.6",
+      "ws": "8.21.0",
+      "multer": "2.5.0",
+      "@grpc/grpc-js": "1.13.7",
+      "lodash": "4.18.1"
+    }
+  }
+}

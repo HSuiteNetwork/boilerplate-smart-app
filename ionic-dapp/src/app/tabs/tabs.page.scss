@@ -1,0 +1,122 @@
+/**
+ * @page TabsPage
+ * Hosts the dual-host <hs-app-navbar> (the docked bar lives in that component).
+ * This file only pins the docked bar to the top edge, starts ion-tabs right
+ * under it, and styles the projected [end] controls (the theme button; the
+ * wallet chip is <hsuite-wallet-button>, styled by the package).
+ */
+
+// Docked app bar: full-width, pinned to the top edge. ion-tabs starts right
+// under it, so no page needs an offset of its own.
+.navbar-fixed {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10000;
+  padding-top: env(safe-area-inset-top);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  background: var(--app-navbar-bg, var(--ion-background-color));
+}
+
+// --shell-bar-h is the bar's total height (hairline included) in its CURRENT
+// state. It follows the bar's own collapse (the .nav-collapsed class
+// hs-app-navbar puts on its host when it collapses on its own width), so the
+// offset can never disagree with the bar. It inherits to every page under
+// ion-tabs, so a page that sizes itself to the visible area can read it.
+:host {
+  --shell-bar-h: var(--app-navbar-height, 64px);
+}
+
+// Fallback for engines without :has(): the viewport twin of
+// the navbar's [collapseBelow] (default 768).
+@media (width < 768px) {
+  :host {
+    --shell-bar-h: var(--app-navbar-height-collapsed, 56px);
+  }
+}
+
+// Where :has() is supported, the bar's own state wins over the media query.
+// Anchored with `>` to THIS shell's bar: Angular does not scope selectors
+// inside :has(), so a bare `hs-app-navbar` would also match a bar a mounted
+// page draws further down.
+:host:has(> .navbar-fixed > hs-app-navbar:not(.nav-collapsed)) {
+  --shell-bar-h: var(--app-navbar-height, 64px);
+}
+
+:host:has(> .navbar-fixed > hs-app-navbar.nav-collapsed) {
+  --shell-bar-h: var(--app-navbar-height-collapsed, 56px);
+}
+
+// IonTabs (an Angular component with emulated encapsulation) styles its host
+// position: absolute; inset: 0; height: 100%. Moving `top` alone would slide
+// the whole box down and push its last --shell-bar-h px below the viewport, so
+// `height: auto` lets top/bottom size it instead. Its host rule compiles to
+// [_nghost-X] (0,1,0); this one compiles to ion-tabs[_ngcontent-Y] (0,1,1)
+// and wins on specificity.
+ion-tabs {
+  top: calc(var(--shell-bar-h) + env(safe-area-inset-top));
+  height: auto;
+}
+
+// Projected [end] controls (transport indicator + wallet chip + theme).
+.end-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  @media (max-width: 480px) {
+    gap: 8px;
+  }
+}
+
+// Theme button (host-owned, projected into the navbar's [end] slot). It reads
+// the navbar's --app-navbar-control-* properties, like <hsuite-wallet-button>'s
+// chip and the collapsed menu toggle, so all [end] controls share one size,
+// radius, border and fill.
+.theme-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--app-navbar-control-size, 40px);
+  height: var(--app-navbar-control-size, 40px);
+  color: var(--ion-text-color);
+  border-radius: var(--app-navbar-control-radius, var(--border-radius-md, 8px));
+  padding: 0;
+  border: var(--app-navbar-control-border, 1px solid var(--border-flat));
+  background: var(--app-navbar-control-bg, transparent);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast, 0.2s) ease,
+    border-color var(--duration-fast, 0.2s) ease;
+
+  ion-icon {
+    font-size: var(--font-size-lg, 18px);
+  }
+
+  &:hover {
+    background: var(--surface-flat-hover);
+    border-color: var(--border-flat-hover, var(--border-flat));
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ion-color-primary);
+    outline-offset: 2px;
+  }
+}
+
+// Theme popover styles (unchanged).
+::ng-deep {
+  .theme-popover {
+    --background: var(--surface-flat);
+    --box-shadow: var(--shadow-lg);
+    --border-radius: var(--border-radius-xl, 16px);
+    --backdrop-opacity: 0.3;
+
+    .popover-content {
+      border: var(--border-width-thin, 1px) solid var(--border-flat);
+    }
+  }
+}

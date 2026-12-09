@@ -1,0 +1,10 @@
+{
+  "//": "Minimal base for the VENDORED native-connect libs. The vendored wallet-adapters, widget-shell, ui and angular tsconfigs all `extends \"../../tsconfig.base.json\"`, which resolves here. In the upstream native-connect repo this file is the monorepo paths map; in the vendored dapp the path aliases live in tsconfig.app.json, so this only needs to be a valid base for the vendor tsconfigs' extends chain (required by vite/vitest when collecting specs that import the vendored sources). Not consumed by `ng build`.",
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "skipLibCheck": true,
+    "experimentalDecorators": true
+  }
+}

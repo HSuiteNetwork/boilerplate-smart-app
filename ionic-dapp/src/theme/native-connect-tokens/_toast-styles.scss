@@ -1,0 +1,191 @@
+/**
+ * Toast Component Styles
+ * @compodoc
+ * Single source of truth for toast notification styling across all apps.
+ * Uses toast tokens defined in _toast-tokens.scss.
+ *
+ * Import this file in any app's global.scss to get consistent toast styling:
+ * @use '@hsuite/ui/tokens/toast-styles';
+ *
+ * Design: Neutral background with colored left border + icon for type indication.
+ *
+ * Toast variants:
+ * - .toast-success - Success notifications (green accent)
+ * - .toast-danger - Error notifications (red accent)
+ * - .toast-warning - Warning notifications (orange accent)
+ * - .toast-primary / .toast-info - Info notifications (primary accent)
+ * - .toast-medium / .toast-loading - Loading/progress notifications (medium accent)
+ * - .toast-default - Fallback neutral style
+ */
+
+/* ============================================
+   BASE TOAST STYLING
+   Neutral background with subtle border
+   ============================================ */
+
+ion-toast {
+  --border-radius: var(--token-toast-border-radius, 12px);
+  --box-shadow: var(--token-shadow-2, 0 2px 8px rgba(0, 0, 0, 0.1));
+  --background: var(--ion-card-background, var(--ion-background-color));
+  --color: var(--ion-text-color);
+  --min-width: var(--token-toast-min-width, 300px);
+  --max-width: var(--token-toast-max-width, 90vw);
+  z-index: var(--token-toast-z-index, 1600);
+
+  &::part(container) {
+    border-radius: var(--token-toast-border-radius, 12px);
+    border: 1px solid var(--token-border-subtle, rgba(var(--ion-text-color-rgb), 0.1));
+    border-left-width: 3px;
+  }
+
+  &::part(message) {
+    font-size: var(--token-toast-font-size, var(--token-font-size-2, 14px));
+    font-weight: var(--token-toast-font-weight, var(--token-font-weight-medium, 500));
+    line-height: var(--token-toast-line-height, var(--token-line-height-relaxed, 1.6));
+    white-space: pre-line;
+  }
+
+  &::part(button) {
+    font-size: 18px;
+    font-weight: 600;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 8px !important;
+    min-height: 36px !important;
+    min-width: 36px !important;
+    cursor: pointer !important;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 4px !important;
+    transition: opacity 0.2s ease !important;
+    color: var(--ion-color-medium) !important;
+  }
+
+  &::part(button):hover {
+    opacity: 0.7 !important;
+  }
+
+  &::part(icon) {
+    font-size: var(--token-toast-icon-size, 24px);
+  }
+}
+
+/* ============================================
+   TYPE VARIANTS
+   Only set accent colors (left border + icon)
+   ============================================ */
+
+.toast-success {
+  &::part(container) {
+    border-left-color: var(--ion-color-success);
+  }
+  &::part(icon) {
+    color: var(--ion-color-success) !important;
+  }
+}
+
+.toast-danger {
+  &::part(container) {
+    border-left-color: var(--ion-color-danger);
+  }
+  &::part(icon) {
+    color: var(--ion-color-danger) !important;
+  }
+}
+
+.toast-warning {
+  &::part(container) {
+    border-left-color: var(--ion-color-warning);
+  }
+  &::part(icon) {
+    color: var(--ion-color-warning) !important;
+  }
+}
+
+.toast-primary,
+.toast-info {
+  &::part(container) {
+    border-left-color: var(--ion-color-primary);
+  }
+  &::part(icon) {
+    color: var(--ion-color-primary) !important;
+  }
+}
+
+.toast-medium,
+.toast-loading {
+  &::part(container) {
+    border-left-color: var(--ion-color-medium);
+  }
+  &::part(icon) {
+    color: var(--ion-color-medium) !important;
+  }
+}
+
+.toast-default {
+  &::part(container) {
+    border-left-color: var(--ion-color-medium);
+  }
+  &::part(icon) {
+    color: var(--ion-color-primary) !important;
+  }
+}
+
+/* ============================================
+   TOAST ANIMATIONS
+   ============================================ */
+
+@keyframes toastSlideInDown {
+  from {
+    transform: translate3d(0, -100%, 0);
+    opacity: 0;
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+ion-toast {
+  animation: toastSlideInDown var(--token-transition-slow, 300ms)
+    var(--token-ease-out, cubic-bezier(0, 0, 0.2, 1));
+}
+
+/* ============================================
+   DARK MODE ADJUSTMENTS
+   ============================================ */
+
+body.dark ion-toast,
+.ion-palette-dark ion-toast {
+  --box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+
+  &::part(container) {
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+}
+
+/* ============================================
+   MOBILE OPTIMIZATIONS
+   ============================================ */
+
+@media (max-width: 576px) {
+  ion-toast {
+    --min-width: var(--token-toast-min-width, 280px);
+    --max-width: var(--token-toast-max-width, 95vw);
+
+    &::part(message) {
+      font-size: var(--token-toast-font-size, var(--token-font-size-1, 13px));
+    }
+  }
+}
+
+/* ============================================
+   EXTENSION-SPECIFIC OVERRIDES
+   ============================================ */
+
+body.platform-extension ion-toast {
+  top: var(--token-toast-position-top, 8px) !important;
+  --max-width: calc(100vw - 16px);
+  z-index: var(--token-toast-z-index, 2100) !important;
+}

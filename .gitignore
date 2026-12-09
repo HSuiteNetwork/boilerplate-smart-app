@@ -1,0 +1,66 @@
+# Root ignore rules.
+# Per-app rules live in smart-app/.gitignore and ionic-dapp/.gitignore.
+
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+tmp/
+out-tsc/
+.angular/
+# frontend bundle the CLI manifest builds into the backend (hsuite deploy)
+smart-app/public/
+
+# IDE and Editor
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Environment files — smart-app/.env.local holds the wallet seed; never commit
+.env
+.env.local
+.env.*.local
+*.env
+!*.env.example
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Testing
+coverage/
+.nyc_output/
+
+# Capacitor
+ios/
+android/
+
+# Misc
+*.tgz
+.eslintcache
+.stylelintcache
+
+# Storybook
+storybook-static/
+
+# Package manager locks (keep pnpm-lock.yaml)
+yarn.lock
+package-lock.json
+# ...except the npm-managed dapp, whose committed lockfile is the reproducibility
+# contract (native-connect pins otherwise drift)
+!ionic-dapp/package-lock.json

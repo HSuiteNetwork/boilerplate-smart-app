@@ -1,0 +1,530 @@
+/**
+ * Theme Bridge
+ * @compodoc
+ * Maps Ionic theme variables to semantic design tokens
+ * This creates a bridge between the theme system and component tokens
+ * allowing components to be theme-agnostic while respecting current theme
+ * 
+ * Structure:
+ * - Ionic/Theme Variables → Semantic Tokens → Component Consumption
+ * 
+ * Benefits:
+ * - Components don't need to know about Ionic specifics
+ * - Easy to swap theme systems in future
+ * - Consistent naming across all components
+ * 
+ * VARIABLE NAMING CONVENTION:
+ * - Theme System uses: --border-radius-{size} where size = xs, sm, md, lg, xl, 2xl, full
+ * - Token System uses: --token-radius-{n} where n = 1-7 (numbered scale)
+ * - Shorthand: --radius-{size} maps to --border-radius-{size}
+ * 
+ * All three patterns are supported for backwards compatibility.
+ * NEW CODE should use --border-radius-* for consistency with ThemeService.
+ */
+
+:root {
+  /* ============================================
+     BORDER RADIUS BRIDGE
+     Maps --border-radius-* theme variables to shorthand --radius-*
+     Also provides numbered --token-radius-* aliases for compatibility
+     ============================================ */
+
+  /* Shorthand aliases (map to theme variables) */
+  --radius-none: var(--border-radius-none, 0);
+  --radius-xs: var(--border-radius-xs, 4px);
+  --radius-sm: var(--border-radius-sm, 8px);
+  --radius-md: var(--border-radius-md, 12px);
+  --radius-lg: var(--border-radius-lg, 16px);
+  --radius-xl: var(--border-radius-xl, 20px);
+  --radius-2xl: var(--border-radius-2xl, 24px);
+  --radius-full: var(--border-radius-full, 9999px);
+
+  /* Token-to-theme mappings (for --token-radius-N usage) */
+  /* Maps numbered tokens to semantic theme variables */
+  --token-radius-1: var(--border-radius-xs, 4px); /* Subtle rounding */
+  --token-radius-2: var(--border-radius-sm, 8px); /* Small rounding */
+  --token-radius-3: var(--border-radius-md, 12px); /* Medium rounding */
+  --token-radius-4: var(--border-radius-lg, 16px); /* Large rounding */
+  --token-radius-5: var(--border-radius-xl, 20px); /* XL rounding */
+  --token-radius-6: var(--border-radius-2xl, 24px); /* XXL rounding */
+  --token-radius-7: 32px; /* Dramatic rounding */
+  --token-radius-full: var(--border-radius-full, 9999px); /* Perfect circle/pill */
+  /* ============================================
+     SURFACE & BACKGROUND TOKENS
+     Map theme surfaces to semantic tokens
+     Uses --surface-card-*-opacity from ThemeService for flat vs card design
+     For dark themes: uses rgba with opacity for glass effect
+     For light themes: uses solid --surface-flat colors for proper contrast
+     ============================================ */
+
+  --token-surface-1: var(--ion-background-color); /* Base app background */
+  --token-surface-2: rgba(
+    var(--ion-background-color-rgb),
+    var(--surface-card-background-opacity, 0)
+  ); /* Cards - uses theme opacity */
+  --token-surface-3: rgba(
+    var(--ion-background-color-rgb),
+    var(--surface-card-background-opacity, 0)
+  ); /* Inputs - uses theme opacity */
+  --token-surface-hover: rgba(var(--ion-text-color-rgb), 0.04); /* Subtle hover states */
+
+  /* Translucent surfaces - use theme opacity settings */
+  --token-surface-glass: rgba(
+    var(--ion-background-color-rgb),
+    var(--surface-card-background-opacity, 0)
+  );
+  --token-surface-glass-light: rgba(
+    var(--ion-background-color-rgb),
+    calc(var(--surface-card-background-opacity, 0) * 0.7)
+  );
+  --token-surface-glass-heavy: rgba(
+    var(--ion-background-color-rgb),
+    calc(var(--surface-card-background-opacity, 0) + 0.1)
+  );
+
+  /* Solid surfaces - for flat design in light themes (set via ThemeService) */
+  --token-surface-flat: var(--surface-flat, transparent);
+  --token-surface-flat-hover: var(--surface-flat-hover, transparent);
+  --token-surface-flat-active: var(--surface-flat-active, transparent);
+
+  /* ============================================
+     GRADIENT PANEL SURFACES
+     Modern gradient backgrounds using brand colors
+     Preferred style for cards, panels, and containers
+     ============================================ */
+
+  /* Gradient panel - primary/secondary blend */
+  --token-surface-gradient: linear-gradient(
+    135deg,
+    rgba(var(--ion-color-primary-rgb), 0.08) 0%,
+    rgba(var(--ion-color-secondary-rgb), 0.04) 100%
+  );
+  --token-surface-gradient-hover: linear-gradient(
+    135deg,
+    rgba(var(--ion-color-primary-rgb), 0.12) 0%,
+    rgba(var(--ion-color-secondary-rgb), 0.06) 100%
+  );
+  --token-surface-gradient-active: linear-gradient(
+    135deg,
+    rgba(var(--ion-color-primary-rgb), 0.15) 0%,
+    rgba(var(--ion-color-secondary-rgb), 0.08) 100%
+  );
+
+  /* Gradient panel border */
+  --token-border-gradient: 1px solid rgba(var(--ion-color-primary-rgb), 0.15);
+  --token-border-gradient-hover: 1px solid rgba(var(--ion-color-primary-rgb), 0.25);
+  --token-border-gradient-strong: 1px solid rgba(var(--ion-color-primary-rgb), 0.35);
+
+  /* Alternative gradient directions */
+  --token-surface-gradient-horizontal: linear-gradient(
+    90deg,
+    rgba(var(--ion-color-primary-rgb), 0.08) 0%,
+    rgba(var(--ion-color-secondary-rgb), 0.04) 100%
+  );
+  --token-surface-gradient-vertical: linear-gradient(
+    180deg,
+    rgba(var(--ion-color-primary-rgb), 0.08) 0%,
+    rgba(var(--ion-color-secondary-rgb), 0.04) 100%
+  );
+
+  /* Subtle gradient - lower opacity for backgrounds */
+  --token-surface-gradient-subtle: linear-gradient(
+    135deg,
+    rgba(var(--ion-color-primary-rgb), 0.04) 0%,
+    rgba(var(--ion-color-secondary-rgb), 0.02) 100%
+  );
+
+  /* Intense gradient - higher opacity for highlighted elements */
+  --token-surface-gradient-intense: linear-gradient(
+    135deg,
+    rgba(var(--ion-color-primary-rgb), 0.15) 0%,
+    rgba(var(--ion-color-secondary-rgb), 0.08) 100%
+  );
+
+  /* ============================================
+     COLORLESS GLASS TOKENS
+     Neutral hover effect using text color (white in dark, dark in light)
+     ============================================ */
+  --token-surface-glass-neutral: rgba(var(--ion-text-color-rgb), 0.06);
+  --token-surface-glass-neutral-hover: rgba(var(--ion-text-color-rgb), 0.08);
+  --token-border-glass-neutral: rgba(var(--ion-text-color-rgb), 0.12);
+  --token-border-glass-neutral-hover: rgba(var(--ion-text-color-rgb), 0.16);
+
+  /* ============================================
+     BORDER TOKENS
+     Semantic border colors mapped from theme
+     ============================================ */
+
+  --token-border-color: var(--border-flat, rgba(var(--ion-text-color-rgb), 0.12));
+  --token-border-subtle: rgba(var(--ion-text-color-rgb), 0.08); /* Very light borders */
+  --token-border-moderate: rgba(var(--ion-text-color-rgb), 0.12); /* Default borders */
+  --token-border-strong: rgba(var(--ion-text-color-rgb), 0.2); /* Emphasized borders */
+  --token-border-prominent: rgba(var(--ion-text-color-rgb), 0.3); /* Strong borders */
+
+  /* Brand-colored borders */
+  --token-border-primary: rgba(var(--ion-color-primary-rgb), 0.35);
+  --token-border-secondary: rgba(var(--ion-color-secondary-rgb), 0.35);
+  --token-border-success: rgba(var(--ion-color-success-rgb), 0.35);
+  --token-border-warning: rgba(var(--ion-color-warning-rgb), 0.35);
+  --token-border-danger: rgba(var(--ion-color-danger-rgb), 0.35);
+
+  /* ============================================
+     TEXT TOKENS
+     Semantic text color hierarchy
+     ============================================ */
+
+  --token-text-primary: var(--ion-text-color); /* Primary text */
+  --token-text-secondary: var(--ion-color-medium); /* Secondary text */
+  --token-text-tertiary: rgba(var(--ion-text-color-rgb), 0.6); /* Tertiary text */
+  --token-text-quaternary: rgba(var(--ion-text-color-rgb), 0.4); /* Subtle text */
+  --token-text-disabled: rgba(var(--ion-text-color-rgb), 0.3); /* Disabled text */
+
+  /* Brand text colors */
+  --token-text-primary-color: var(--ion-color-primary);
+  --token-text-secondary-color: var(--ion-color-secondary);
+  --token-text-success: var(--ion-color-success);
+  --token-text-warning: var(--ion-color-warning);
+  --token-text-danger: var(--ion-color-danger);
+
+  /* ============================================
+     INTERACTIVE STATE TOKENS
+     Hover, active, focus states
+     ============================================ */
+
+  --token-interactive-hover: rgba(var(--ion-text-color-rgb), 0.05); /* Hover background */
+  --token-interactive-hover-strong: rgba(var(--ion-text-color-rgb), 0.1); /* Strong hover */
+  --token-interactive-active: rgba(var(--ion-text-color-rgb), 0.15); /* Active/pressed */
+  --token-interactive-selected: rgba(var(--ion-color-primary-rgb), 0.12); /* Selected state */
+  --token-interactive-focus: var(--ion-color-primary); /* Focus color */
+  --token-interactive-focus-ring: rgba(var(--ion-color-primary-rgb), 0.2); /* Focus ring */
+
+  /* ============================================
+     OVERLAY TOKENS
+     Backdrops, scrims, overlays
+     ============================================ */
+
+  --token-overlay-light: rgba(0, 0, 0, 0.3);
+  --token-overlay-medium: rgba(0, 0, 0, 0.5);
+  --token-overlay-heavy: rgba(0, 0, 0, 0.7);
+  --token-overlay-scrim: var(--overlay-scrim, rgba(0, 0, 0, 0.85));
+
+  /* ============================================
+     BACKDROP FILTER TOKENS
+     Blur effects for glassmorphism
+     ============================================ */
+
+  --token-backdrop-blur-sm: blur(8px);
+  --token-backdrop-blur-md: blur(16px);
+  --token-backdrop-blur-lg: blur(24px);
+  --token-backdrop-blur-xl: blur(32px);
+  --token-backdrop-saturate: saturate(140%);
+
+  /* Combined backdrop effects */
+  --token-backdrop-glass: blur(16px) saturate(140%);
+  --token-backdrop-glass-strong: blur(28px) saturate(145%);
+
+  /* ============================================
+     SEMANTIC COLOR TOKENS
+     Success, warning, danger, info states
+     ============================================ */
+
+  /* Success */
+  --token-color-success: var(--ion-color-success);
+  --token-color-success-rgb: var(--ion-color-success-rgb);
+  --token-color-success-contrast: var(--ion-color-success-contrast);
+
+  /* Warning */
+  --token-color-warning: var(--ion-color-warning);
+  --token-color-warning-rgb: var(--ion-color-warning-rgb);
+  --token-color-warning-contrast: var(--ion-color-warning-contrast);
+
+  /* Danger */
+  --token-color-danger: var(--ion-color-danger);
+  --token-color-danger-rgb: var(--ion-color-danger-rgb);
+  --token-color-danger-contrast: var(--ion-color-danger-contrast);
+
+  /* Info (using medium) */
+  --token-color-info: var(--ion-color-medium);
+  --token-color-info-rgb: var(--ion-color-medium-rgb);
+
+  /* ============================================
+     COMPONENT-SPECIFIC SEMANTIC TOKENS
+     Higher-level tokens for specific use cases
+     ============================================ */
+
+  /* Modal tokens - 100% theme-responsive solid backgrounds */
+  --token-modal-background-solid: var(--ion-background-color);
+  --token-modal-background-elevated: var(--ion-color-step-50);
+
+  /* Modal background - uses solid theme color for full theme responsiveness */
+  --token-modal-background: var(--component-modal-background, var(--ion-background-color));
+  --token-modal-border-color: rgba(var(--ion-color-primary-rgb), 0.25);
+  --token-modal-backdrop: var(--component-modal-overlay-color, var(--token-overlay-scrim));
+  --token-modal-backdrop-blur: var(--component-modal-backdrop-blur, blur(20px));
+
+  /* Modal header - elevated surface instead of raw primary color */
+  --token-modal-header-bg: var(--component-modal-header-bg, var(--ion-color-step-50));
+  --token-modal-header-text: var(--component-modal-header-text, var(--ion-text-color));
+  --token-modal-header-border: 1px solid var(--token-border-subtle);
+
+  /* Modal content area - for camera/scanner backgrounds */
+  --token-modal-content-bg: var(--ion-background-color);
+
+  /* Card tokens - respects theme surface opacity settings */
+  /* For dark themes with opacity > 0: uses translucent backgrounds */
+  /* For light themes with opacity = 0: uses solid --surface-flat colors */
+  --token-card-background: rgba(
+    var(--ion-background-color-rgb),
+    var(--surface-card-background-opacity, 0)
+  );
+  --token-card-border-color: rgba(var(--ion-text-color-rgb), var(--surface-card-border-opacity, 0));
+
+  /* Solid card background for flat light themes */
+  --token-card-background-solid: var(--surface-flat, var(--ion-color-step-100, #f8fafc));
+
+  /* Input tokens */
+  --token-input-background: var(--token-surface-3);
+  --token-input-border-color: var(--token-border-color);
+  --token-input-border-focus: var(--token-interactive-focus);
+  --token-input-text-color: var(--token-text-primary);
+  --token-input-placeholder-color: var(--token-text-tertiary);
+
+  /* Button tokens */
+  --token-button-primary-bg: var(--ion-color-primary);
+  --token-button-primary-text: var(--ion-color-primary-contrast);
+  --token-button-secondary-bg: var(--ion-color-secondary);
+  --token-button-secondary-text: var(--ion-color-secondary-contrast);
+
+  /* ============================================
+     ELEVATION SHADOWS
+     Combining shadows with theme awareness
+     ============================================ */
+
+  --token-elevation-1: var(--token-shadow-1);
+  --token-elevation-2: var(--token-shadow-2);
+  --token-elevation-3: var(--token-shadow-3);
+  --token-elevation-4: var(--token-shadow-4);
+  --token-elevation-5: var(--token-shadow-5);
+
+  /* Modal-specific elevation (combines shadow + glow) */
+  --token-elevation-modal:
+    0 25px 55px rgba(0, 0, 0, 0.55), 0 0 60px rgba(var(--ion-color-primary-rgb), 0.18),
+    inset 0 1px 0 rgba(var(--ion-text-color-rgb), 0.1);
+}
+
+/**
+ * Light Theme Token Overrides
+ * @compodoc
+ * For light themes, use solid colors instead of translucent backgrounds.
+ * This ensures cards are visually distinct from the white background.
+ */
+.ion-palette-light {
+  /* ============================================
+     SURFACE TOKENS FOR LIGHT MODE
+     Use solid colors for proper contrast on white backgrounds
+     ============================================ */
+
+  --token-surface-1: var(--ion-background-color, #ffffff);
+  --token-surface-2: var(--surface-flat, #f8fafc);
+  --token-surface-3: var(--surface-flat, #f8fafc);
+  --token-surface-hover: var(--surface-flat-hover, #f1f5f9);
+  --token-surface-glass: var(--surface-flat, #f8fafc);
+  --token-surface-glass-light: var(--surface-flat, #f8fafc);
+  --token-surface-glass-heavy: var(--surface-flat-hover, #f1f5f9);
+
+  /* ============================================
+     GRADIENT TOKENS FOR LIGHT MODE
+
+     Original alphas (3-12%) assumed a hard-white page background. Now
+     that the shell paints a soft tinted backdrop instead of solid
+     white, those translucent surfaces washed out and the cards became
+     near-invisible. Bumped to a near-opaque white base + a brand-tint
+     accent stop, so cards read as "elevated white panels" against the
+     tinted backdrop while still carrying a hint of brand color.
+     ============================================ */
+
+  /* Plain translucent white cards. Tried a `white → primary-tint` ramp
+     first but the right edge read as a visible purple stripe on the
+     dashboard cards. Symmetric white at high opacity gives clean
+     "elevated panel" look against the tinted backdrop without injecting
+     directional color. */
+  --token-surface-gradient: rgba(255, 255, 255, 0.88);
+  --token-surface-gradient-hover: rgba(255, 255, 255, 0.96);
+  --token-surface-gradient-active: rgba(var(--ion-color-primary-rgb), 0.08);
+  --token-surface-gradient-subtle: rgba(255, 255, 255, 0.72);
+  --token-surface-gradient-intense: linear-gradient(
+    135deg,
+    rgba(var(--ion-color-primary-rgb), 0.12) 0%,
+    rgba(var(--ion-color-secondary-rgb), 0.06) 100%
+  );
+
+  /* Light mode gradient borders - slightly more visible */
+  --token-border-gradient: 1px solid rgba(var(--ion-color-primary-rgb), 0.12);
+  --token-border-gradient-hover: 1px solid rgba(var(--ion-color-primary-rgb), 0.2);
+  --token-border-gradient-strong: 1px solid rgba(var(--ion-color-primary-rgb), 0.28);
+
+  /* Light mode colorless glass - uses dark text color for subtle tint */
+  --token-surface-glass-neutral: rgba(var(--ion-text-color-rgb), 0.04);
+  --token-surface-glass-neutral-hover: rgba(var(--ion-text-color-rgb), 0.06);
+  --token-border-glass-neutral: rgba(var(--ion-text-color-rgb), 0.1);
+  --token-border-glass-neutral-hover: rgba(var(--ion-text-color-rgb), 0.14);
+
+  /* ============================================
+     CARD TOKENS FOR LIGHT MODE
+     Solid backgrounds with visible borders
+     ============================================ */
+
+  --token-card-background: var(--surface-flat, #f8fafc);
+  --token-card-border-color: var(--border-flat, rgba(15, 23, 42, 0.1));
+  --token-card-background-solid: var(--surface-flat, #f8fafc);
+
+  /* ============================================
+     MODAL TOKENS FOR LIGHT MODE
+     Lighter overlays for better visibility
+     ============================================ */
+
+  --token-overlay-scrim: rgba(15, 23, 42, 0.35);
+  --token-modal-backdrop: rgba(15, 23, 42, 0.35);
+
+  /* Modal elevation for light mode (softer shadows) */
+  --token-elevation-modal: 0 25px 55px rgba(15, 23, 42, 0.15), 0 10px 25px rgba(15, 23, 42, 0.1);
+
+  /* ============================================
+     INPUT TOKENS FOR LIGHT MODE
+     White inputs with subtle borders
+     ============================================ */
+
+  --token-input-background: var(--ion-color-step-50, #ffffff);
+  --token-input-border-color: var(--border-flat, rgba(15, 23, 42, 0.12));
+}
+
+/**
+ * PWA Z-Index Defaults
+ * @compodoc
+ * Standard z-index values for PWA/web context
+ * These may be overridden in extension context
+ */
+:root {
+  --token-z-base: 1;
+  --token-z-header: 100;
+  --token-z-tabs: 100;
+  --token-z-floating: 200;
+  --token-z-dropdown: 1000;
+  --token-z-modal: 1200;
+  --token-z-toast: 1300;
+  --token-z-loading: 1400;
+  --token-z-popover: 1500;
+  --token-z-overlay: 1600;
+}
+
+/**
+ * Platform-specific overrides for Chrome Extension
+ * @compodoc
+ * Adjust tokens based on platform (extension vs PWA)
+ * All extension-specific token overrides are consolidated here
+ * 
+ * Extension popup runs in an isolated context with limited viewport (400x600px)
+ * Higher z-index values prevent overlay conflicts with extension chrome
+ */
+body.platform-extension {
+  /* ============================================
+     Z-INDEX OVERRIDES FOR EXTENSION
+     Higher values ensure proper stacking in extension popup
+     where Chrome's own UI elements may interfere
+     ============================================ */
+  --token-z-base: 100;
+  --token-z-header: 200;
+  --token-z-tabs: 200;
+  --token-z-floating: 300;
+  --token-z-dropdown: 1500;
+  --token-z-modal: 2000;
+  --token-z-toast: 2100;
+  --token-z-loading: 2200;
+  --token-z-popover: 2300;
+  --token-z-overlay: 2400;
+
+  /* ============================================
+     VIEWPORT CONSTRAINTS FOR EXTENSION
+     Adapt to 400x600px popup window
+     ============================================ */
+  --token-modal-width-sm: min(380px, calc(100vw - 16px));
+  --token-modal-width-md: min(480px, calc(100vw - 16px));
+  --token-modal-width-lg: min(580px, calc(100vw - 16px));
+  --token-modal-width-xl: calc(100vw - 16px);
+  --token-modal-width-2xl: calc(100vw - 16px);
+
+  /* ============================================
+     SPACING ADJUSTMENTS FOR COMPACT VIEW
+     ============================================ */
+  --token-space-7: 2rem; /* Reduce from 3rem */
+  --token-space-8: 2.5rem; /* Reduce from 4rem */
+  --token-space-9: 3rem; /* Reduce from 6rem */
+
+  /* ============================================
+     TOAST OVERRIDES FOR EXTENSION
+     Position and size constraints
+     ============================================ */
+  --token-toast-position-top: 8px;
+  --token-toast-max-width: calc(100vw - 16px);
+  --token-toast-z-index: 2100;
+
+  /* ============================================
+     LOADING OVERLAY FOR EXTENSION
+     ============================================ */
+  --token-loading-z-index: 2200;
+
+  /* ============================================
+     POPOVER CONSTRAINTS FOR EXTENSION
+     ============================================ */
+  --token-popover-max-width: calc(100vw - 32px);
+  --token-popover-z-index: 2300;
+
+  /* ============================================
+     ALERT & ACTION SHEET FOR EXTENSION
+     ============================================ */
+  --token-alert-max-width: calc(100vw - 32px);
+  --token-actionsheet-max-height: calc(100vh - 100px);
+
+  /* ============================================
+     BUTTON SIZE ADJUSTMENTS
+     Slightly smaller for compact viewport
+     ============================================ */
+  --token-button-md-height: 40px;
+  --token-button-sm-height: 32px;
+  --token-button-lg-height: 44px;
+
+  /* ============================================
+     CARD & PANEL ADJUSTMENTS
+     Reduced padding for extension view
+     ============================================ */
+  --token-card-padding: var(--token-space-3);
+  --token-modal-body-padding: var(--token-space-4);
+  --token-modal-header-padding: var(--token-space-3) var(--token-space-4);
+  --token-modal-footer-padding: var(--token-space-3) var(--token-space-4);
+
+  /* ============================================
+     HEADER HEIGHT FOR EXTENSION
+     ============================================ */
+  --token-header-height: 56px;
+
+  /* ============================================
+     INPUT SIZING FOR EXTENSION
+     ============================================ */
+  --token-input-height-md: 40px;
+  --token-input-padding-y: var(--token-space-2);
+
+  /* ============================================
+     SAFE AREA ADJUSTMENTS
+     No safe area insets in extension popup
+     ============================================ */
+  --safe-area-inset-top: 0;
+  --safe-area-inset-bottom: 0;
+  --safe-area-inset-left: 0;
+  --safe-area-inset-right: 0;
+
+  /* ============================================
+     TOUCH TARGET FOR EXTENSION
+     Slightly smaller minimum (still accessible)
+     ============================================ */
+  --token-touch-target: 40px;
+}

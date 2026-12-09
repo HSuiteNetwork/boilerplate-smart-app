@@ -1,0 +1,58 @@
+// ============================================================
+// Website shell SCSS.
+//
+// Thin scroll host for the landing content mounted in the shell's Home tab.
+// Colors follow the shell's Ionic theme (the light/dark toggle in the navbar);
+// page-specific styles live in the child route's own stylesheet
+// (e.g. home/home.page.scss).
+//
+// Encapsulation is None (see website.page.ts) so these rules cascade into the
+// child routes.
+// ============================================================
+
+:host {
+  display: block;
+  min-height: 100vh;
+  height: 100%;
+  background: var(--ion-background-color);
+}
+
+.website-ion-content {
+  background: var(--ion-background-color);
+  width: 100%;
+  // Fill the tab area, not the viewport: ion-tabs already starts below the
+  // docked navbar, so 100vh would push the last 64px out of reach.
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  // Host-chrome clearance (--app-host-top-inset in global.scss). 0 today: the
+  // docked navbar sits above ion-tabs, not over it.
+  padding-top: var(--app-host-top-inset, 0px);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+.website-wrapper {
+  position: relative;
+  color: var(--ion-text-color);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+
+// ── Scroll-reveal (armed by website.page.ts) ────────────────
+// Kept so landing content can opt in via `.animate-on-scroll`.
+.animate-on-scroll {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+
+  &.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

@@ -1,0 +1,61 @@
+# CI for the Smart App Boilerplate (standalone fork).
+#
+# This workflow lives inside the boilerplate tree so it travels with the fork:
+# in the monorepo it is not at the repo root and does not run; once forked (this
+# folder becomes the repo root) it is the root CI. Both apps install standalone
+# with npm — the fork is not a pnpm workspace.
+#
+#   * backend  — tsc build + jest for smart-app (offline; build is the type gate).
+#   * frontend — Karma suite + production AOT build for ionic-dapp; `npm ci`
+#     against the committed lockfile (pins the @hsuite/native-connect-* versions).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: 24.x
+
+jobs:
+  backend:
+    name: Backend — build & test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: smart-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: npm install --legacy-peer-deps
+      - run: npm run build          # tsc — the real type gate
+      - run: npm test               # jest, offline
+
+  frontend:
+    name: Frontend — build & test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ionic-dapp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: npm ci --legacy-peer-deps
+      - run: npx ng test --watch=false --browsers=ChromeHeadless
+      - run: npm run test:vitest    # *.vitest.spec.ts — Karma excludes them
+      - run: npm run build          # production AOT
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: www
+          path: ionic-dapp/www
+          if-no-files-found: ignore

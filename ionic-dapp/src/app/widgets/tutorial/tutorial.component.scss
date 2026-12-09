@@ -1,0 +1,56 @@
+@use '../_skin/facile' as facile;
+
+// Mounted via <hs-app-host-outlet> (a dynamic ViewContainerRef mount), NOT as a
+// directly-routed Ionic page — so this component's <ion-content> gets no .ion-page
+// height context and would collapse to 0. Fill the routed host (app-tutorial-host,
+// which Ionic stamps as an inset:0 .ion-page) with absolute positioning so
+// ion-content resolves a concrete height and scrolls. The DEX did the equivalent
+// via its modal .ion-page wrapper.
+:host {
+  @include facile.dex-facile-tokens;
+  display: block;
+  position: absolute;
+  inset: 0;
+}
+
+ion-content.tutorial-content {
+  --background: var(--ion-background-color);
+  position: absolute;
+  inset: 0;
+}
+
+.tutorial-wrap {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 112px 24px 64px;
+  max-width: 760px;
+  margin: 0 auto;
+  @media (max-width: 991px) { padding: 88px 16px 48px; }
+}
+
+.hero-title { @include facile.dex-display; margin: 0 0 8px; font-size: clamp(26px, 5vw, 40px); color: var(--ion-text-color); }
+.hero-sub { margin: 0 0 32px; color: var(--ion-color-medium); font-size: 16px; }
+
+.step {
+  display: flex; gap: 16px; padding: 18px 0;
+  border-top: 1px solid var(--border-flat, rgba(128,128,128,0.18));
+}
+.step-n {
+  flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center; font-weight: 700; font-size: 14px;
+  background: var(--surface-flat, rgba(128,128,128,0.1)); color: var(--ion-color-primary);
+}
+.step-body { flex: 1 1 auto; min-width: 0; }
+.step-title { margin: 4px 0 6px; font-weight: 650; color: var(--ion-text-color); }
+.step-desc { margin: 0 0 8px; color: var(--ion-color-medium); font-size: 14px; line-height: 1.5; }
+.step-file {
+  display: inline-block; font-family: monospace; font-size: 13px;
+  padding: 3px 8px; border-radius: 6px;
+  background: var(--surface-flat, rgba(128,128,128,0.1)); color: var(--ion-text-color);
+  word-break: break-all;
+}
+.step-snippet {
+  margin: 8px 0 0; padding: 10px 12px; border-radius: 8px; overflow-x: auto;
+  background: var(--surface-flat, rgba(128,128,128,0.1));
+  font-family: monospace; font-size: 12.5px; line-height: 1.5; color: var(--ion-text-color);
+}
