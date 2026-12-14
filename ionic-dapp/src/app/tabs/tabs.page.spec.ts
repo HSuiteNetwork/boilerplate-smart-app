@@ -10,17 +10,23 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { IonicModule } from '@ionic/angular';
 
+import { CustomerSessionCoordinator } from '@hsuite/native-connect-angular';
 import { TabsPage } from './tabs.page';
 import { connectAngularTestProviders } from '../testing/connect-angular-stubs';
 
 describe('TabsPage', () => {
   let component: TabsPage;
   let fixture: ComponentFixture<TabsPage>;
+  let createCoordinator: jasmine.Spy;
 
   beforeEach(async () => {
+    createCoordinator = jasmine.createSpy('createCoordinator').and.returnValue({});
     await TestBed.configureTestingModule({
       imports: [TabsPage, RouterTestingModule, IonicModule.forRoot()],
-      providers: [...connectAngularTestProviders()],
+      providers: [
+        ...connectAngularTestProviders(),
+        { provide: CustomerSessionCoordinator, useFactory: () => createCoordinator() },
+      ],
     })
       .overrideComponent(TabsPage, { set: { template: '<ng-content/>' } })
       .compileComponents();
@@ -32,6 +38,10 @@ describe('TabsPage', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('starts the customer-session coordinator, so a disconnect revokes the bearer (HSTWEBDD-6)', () => {
+    expect(createCoordinator).toHaveBeenCalledTimes(1);
   });
 
   it('exposes the Home + Example tabs, with Example hosting the mounted app', () => {

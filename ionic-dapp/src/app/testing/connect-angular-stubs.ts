@@ -17,6 +17,7 @@
  * them in one call.
  */
 import { Provider, computed, signal } from '@angular/core';
+import { provideSmartAppCustomerSession } from '../providers/customer-session.providers';
 import {
   HederaTransactionBuilderService,
   LoggerService,
@@ -221,5 +222,8 @@ export function connectAngularTestProviders(): Provider[] {
       useFactory: (p: WalletPort) => new AccountSelectionStore(p),
       deps: [WALLET_PORT],
     },
+    // The customer session the app registers at root: TabsPage injects its
+    // coordinator and renders its sign-out banner.
+    ...provideSmartAppCustomerSession(),
   ];
 }

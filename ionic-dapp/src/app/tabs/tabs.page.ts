@@ -28,7 +28,11 @@ import {
 import { ThemeService } from '../services';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { Subject, takeUntil, filter } from 'rxjs';
-import { WalletButtonComponent } from '@hsuite/native-connect-angular';
+import {
+  CustomerSessionCoordinator,
+  CustomerSignOutBannerComponent,
+  WalletButtonComponent,
+} from '@hsuite/native-connect-angular';
 import { TransportStatusIndicatorComponent } from '../components/transport-status-indicator/transport-status-indicator.component';
 import { AppNavbarComponent, type NavItem } from '@hsuite/native-connect-widget-shell';
 
@@ -55,6 +59,7 @@ type TabRoute = {
     AppNavbarComponent,
     TransportStatusIndicatorComponent,
     WalletButtonComponent,
+    CustomerSignOutBannerComponent,
   ],
   templateUrl: 'tabs.page.html',
   styleUrls: ['tabs.page.scss'],
@@ -63,6 +68,11 @@ export class TabsPage implements OnInit, OnDestroy {
   protected readonly themeService = inject(ThemeService);
   private readonly router = inject(Router);
   private readonly breakpointObserver = inject(BreakpointObserver);
+  /**
+   * Keeps the smart-app customer session on the wallet's active account: a
+   * disconnect or an account switch revokes the bearer on the host (HSTWEBDD-6).
+   */
+  private readonly customerSession = inject(CustomerSessionCoordinator);
   private readonly destroy$ = new Subject<void>();
 
   /**
