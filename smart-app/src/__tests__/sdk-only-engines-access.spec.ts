@@ -164,11 +164,12 @@ describe('SDK-only engines access (no raw HTTP to an engines route)', () => {
     expect(files).not.toContain(join('smart-app', 'src', 'modules', 'customer-session', 'customer-session.controller.ts'));
   });
 
-  it('the dapp signs its customer in through the SDK customer-session subpath', () => {
-    const rel = join('ionic-dapp', 'src', 'app', 'providers', 'smart-app-auth.service.ts');
+  it('the dapp signs its customer in, and out, through the SDK customer-session subpath', () => {
+    const rel = join('ionic-dapp', 'src', 'app', 'providers', 'customer-session.providers.ts');
     const source = readFileSync(join(REPO_ROOT, rel), 'utf8');
     expect(source).toContain(`from '${DAPP_SDK_ENTRY}'`);
     expect(source).toMatch(/\.login\(/);
+    expect(source).toMatch(/\.end\(/);
   });
 
   it('flags the bypass shapes it exists to catch (self-test)', () => {
