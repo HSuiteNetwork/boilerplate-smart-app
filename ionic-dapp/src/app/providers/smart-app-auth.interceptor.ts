@@ -15,8 +15,8 @@ import { SmartAppAuthService } from './smart-app-auth.service';
 /**
  * Attaches the customer-session bearer to every smart-app request (the
  * cluster-mode guard rejects bare calls with "customer-session required" —
- * the symptom is widgets silently rendering empty). A 401 clears the cached
- * session and retries exactly once with a fresh one.
+ * the symptom is widgets silently rendering empty). A 401 signs the customer
+ * out (revoking the refused bearer) and retries exactly once with a fresh one.
  */
 @Injectable()
 export class SmartAppAuthInterceptor implements HttpInterceptor {
@@ -34,8 +34,7 @@ export class SmartAppAuthInterceptor implements HttpInterceptor {
       ),
       catchError((err: unknown) => {
         if (allowRetry && err instanceof HttpErrorResponse && err.status === 401) {
-          this.auth.clear();
-          return this.send(req, next, false);
+          return from(this.auth.signOut()).pipe(switchMap(() => this.send(req, next, false)));
         }
         return throwError(() => err);
       }),

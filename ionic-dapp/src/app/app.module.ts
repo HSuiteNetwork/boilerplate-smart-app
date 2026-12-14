@@ -29,6 +29,7 @@ import { AppComponent } from './app.component';
 import { StandaloneAppHostBinding } from './providers/standalone-app-host.binding';
 import { WALLET_ENGINE_PROVIDERS } from './providers/wallet-engine.providers';
 import { SmartAppAuthInterceptor } from './providers/smart-app-auth.interceptor';
+import { provideSmartAppCustomerSession } from './providers/customer-session.providers';
 import { pinnedNetworkFrom } from './providers/connection-network';
 import { environment } from '../environments/environment';
 
@@ -71,6 +72,9 @@ const HASHPACK_ORIGINS: readonly string[] = [
     { provide: APP_HOST_BINDING, useClass: StandaloneAppHostBinding },
     // Customer-session bearer on every smart-app call (cluster-mode guard).
     // Root-level so hosted widgets stay auth-agnostic; retries once on 401.
+    // The session follows the AccountSelectionStore's account over WALLET_PORT,
+    // and a disconnect revokes it on the host (TabsPage injects the coordinator).
+    ...provideSmartAppCustomerSession(),
     { provide: HTTP_INTERCEPTORS, useClass: SmartAppAuthInterceptor, multi: true },
     // Wallet UI: <hsuite-wallet-button> in the navbar (connect modal, account
     // menu, session-grouped accounts) reads this config through WalletUiService.
@@ -83,8 +87,8 @@ const HASHPACK_ORIGINS: readonly string[] = [
       // Pinned from environment config so the dApp decides the network — the
       // modal hides its network chip.
       network: pinnedNetworkFrom(environment.networkId),
-      // The shell is multi-ledger (smart-app auth prefers an XRPL account and
-      // falls back to any): one WalletConnect row per ledger.
+      // The shell is multi-ledger (smart-app auth signs in with the account the
+      // app shows): one WalletConnect row per ledger.
       ledgers: ['hedera', 'xrpl'],
     }),
     // Opened inside HashPack's dApp browser, the WalletConnect modal's deep link
