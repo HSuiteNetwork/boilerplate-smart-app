@@ -32,7 +32,7 @@
     "@hsuite/native-connect-types": "3.0.4",
     "@hsuite/native-connect-wallet-adapters": "^0.4.0",
     "@hsuite/native-connect-widget-shell": "^0.4.1",
-    "@hsuite/smart-engines-sdk": "^13.0.1",
+    "@hsuite/smart-engines-sdk": "^13.2.0",
     "@ionic/angular": "^8.0.0",
     "buffer": "^6.0.3",
     "ionicons": "^7.0.0",

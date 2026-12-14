@@ -19,7 +19,7 @@
     "docs": "compodoc -p tsconfig.build.json -c ../compodoc.base.json -d dist/docs --name 'HSuite Smart App Boilerplate'"
   },
   "dependencies": {
-    "@hsuite/smart-engines-sdk": "^13.0.1",
+    "@hsuite/smart-engines-sdk": "^13.2.0",
     "@nestjs/common": "^11.1.14",
     "@nestjs/config": "^3.1.1",
     "@nestjs/core": "^11.1.14",

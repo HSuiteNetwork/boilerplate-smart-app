@@ -16,8 +16,8 @@ importers:
   .:
     dependencies:
       '@hsuite/smart-engines-sdk':
-        specifier: ^13.0.1
-        version: 13.0.1(@hashgraph/sdk@2.81.0(bn.js@5.2.3)(react-native@0.85.3(@babel/core@7.29.7)(react@19.2.6)))(@nestjs/common@11.1.24(class-transformer@0.5.1)(class-validator@0.14.4)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.1.24)(rxjs@7.8.2)(xrpl@4.6.0)(zod@4.4.3)
+        specifier: ^13.2.0
+        version: 13.2.0(@hashgraph/sdk@2.81.0(bn.js@5.2.3)(react-native@0.85.3(@babel/core@7.29.7)(react@19.2.6)))(@nestjs/common@11.1.24(class-transformer@0.5.1)(class-validator@0.14.4)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.1.24)(rxjs@7.8.2)(xrpl@4.6.0)(zod@4.4.3)
       '@nestjs/common':
         specifier: ^11.1.14
         version: 11.1.24(class-transformer@0.5.1)(class-validator@0.14.4)(reflect-metadata@0.2.2)(rxjs@7.8.2)
@@ -840,8 +840,8 @@ packages:
     peerDependencies:
       bn.js: 5.2.3
 
-  '@hsuite/smart-engines-sdk@13.0.1':
-    resolution: {integrity: sha512-oT/QJdXxOWkUkTsm3t7YzeSo+HBSZfoKsDVKSo+LlU4Vq0+FtAOdqyu/rwy/zCSlMqZP7soTQaNq2YNhF42t/w==}
+  '@hsuite/smart-engines-sdk@13.2.0':
+    resolution: {integrity: sha512-lE7AB/cTazCQ+Msfs+rypCkEvKksXGkAyIEbrDa9QBn3/wWh3XEGisFdUmiOFRFvhmfyyctnZjBxprFPojMBeA==}
     engines: {node: ^22.23.4 || ^24.22.1 || >=26.12.1}
     peerDependencies:
       '@hashgraph/sdk': ^2.62.0
@@ -1713,6 +1713,7 @@ packages:
 
   crypto-js@4.2.0:
     resolution: {integrity: sha512-KALDyEYgpY+Rlob/iriUtjV6d5Eq+Y191A5g4UqLAi8CyGP9N1+FdVbkc1SxKc2r4YAYqG8JzO2KGL+AizD70Q==}
+    deprecated: Active development of CryptoJS has been discontinued. This library is no longer maintained.
 
   dateformat@4.6.3:
     resolution: {integrity: sha512-2P0p0pFGzHS5EMnhdxQi7aJN+iMheud0UhG4dlE1DLAlvL8JHjJJTX/CSm4JXwV0Ka5nGk3zC5mcb5bUQUxxMA==}
@@ -4433,7 +4434,7 @@ snapshots:
       - react-native
       - supports-color
 
-  '@hsuite/smart-engines-sdk@13.0.1(@hashgraph/sdk@2.81.0(bn.js@5.2.3)(react-native@0.85.3(@babel/core@7.29.7)(react@19.2.6)))(@nestjs/common@11.1.24(class-transformer@0.5.1)(class-validator@0.14.4)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.1.24)(rxjs@7.8.2)(xrpl@4.6.0)(zod@4.4.3)':
+  '@hsuite/smart-engines-sdk@13.2.0(@hashgraph/sdk@2.81.0(bn.js@5.2.3)(react-native@0.85.3(@babel/core@7.29.7)(react@19.2.6)))(@nestjs/common@11.1.24(class-transformer@0.5.1)(class-validator@0.14.4)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.1.24)(rxjs@7.8.2)(xrpl@4.6.0)(zod@4.4.3)':
     dependencies:
       '@noble/curves': 1.9.7
       '@noble/hashes': 1.8.0
