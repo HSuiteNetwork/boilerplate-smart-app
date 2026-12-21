@@ -197,7 +197,7 @@ version of an existing app (`--app-id`, `--tag`); `--manifest` is required.
 | `Signing was denied by policy for entity account-<hash>` | A validator-signed transfer's source account has no balance | Fund that account, then retry |
 | Deploy aborts on `.map` / `.d.ts` in `dist/` | Built with `npm run build` | `npm run build:prod` |
 
-## Command reference (CLI 4.1.1)
+## Command reference (CLI 4.2.0)
 
 | Group | Commands |
 |---|---|
