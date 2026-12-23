@@ -49,6 +49,6 @@ Follow `../docs/ai/widget-host.md` ("Add your app"). To ship it inside the HSuit
 
 ## License
 
-MIT, see [`../LICENSE`](../LICENSE). The `@hsuite/native-connect-*` packages it depends on
+MIT + NO CLAUDE (MITNC-1.0), see [`../LICENSE`](../LICENSE). The `@hsuite/native-connect-*` packages it depends on
 are published on npm as PolyForm-Noncommercial-1.0.0; check their current license before you ship
 a commercial app.
