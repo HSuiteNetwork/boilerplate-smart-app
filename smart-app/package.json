@@ -1,7 +1,7 @@
 {
   "name": "@smart-engines/boilerplate-smart-app",
   "version": "1.7.0",
-  "license": "MIT",
+  "license": "SEE LICENSE IN ../LICENSE",
   "description": "Smart App - NestJS boilerplate for Smart Engines applications",
   "main": "dist/main.js",
   "scripts": {

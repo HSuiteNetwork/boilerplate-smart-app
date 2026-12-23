@@ -2,7 +2,7 @@
  * HSuite Native Connect
  * Copyright 2024-2025 HSuite (https://hsuite.finance)
  *
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-MITNC-1.0
  */
 
 import { HttpErrorResponse, HttpEvent, HttpHandler, HttpInterceptor, HttpRequest } from '@angular/common/http';

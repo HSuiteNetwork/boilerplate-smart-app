@@ -91,7 +91,7 @@ are the truth), and when a doc and the code disagree, the code wins.
 
 ## License
 
-MIT, see [`LICENSE`](LICENSE). This covers the boilerplate itself (`smart-app/` and
+MIT + NO CLAUDE (MITNC-1.0), see [`LICENSE`](LICENSE). This covers the boilerplate itself (`smart-app/` and
 `ionic-dapp/`). Dependencies keep their own licenses: `@hsuite/smart-engines-sdk` is MIT, and the
 `@hsuite/native-connect-*` packages the frontend uses are published on npm as
 **PolyForm-Noncommercial-1.0.0**. Check their current license on npm before you ship a commercial

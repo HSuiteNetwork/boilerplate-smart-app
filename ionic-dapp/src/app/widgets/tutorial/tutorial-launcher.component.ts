@@ -2,7 +2,7 @@
  * HSuite Native Connect
  * Copyright 2024-2025 HSuite (https://hsuite.finance)
  *
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-MITNC-1.0
  */
 
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
