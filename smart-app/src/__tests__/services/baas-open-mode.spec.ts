@@ -18,8 +18,11 @@ function config(values: Record<string, string>) {
 
 describe('BaasService.isOpenMode — decided by configuration', () => {
   const savedToken = process.env.APP_TOKEN;
+  const savedTokenFile = process.env.APP_TOKEN_FILE;
   const savedHost = process.env.SMART_HOST_URL;
   afterEach(() => {
+    if (savedTokenFile === undefined) delete process.env.APP_TOKEN_FILE;
+    else process.env.APP_TOKEN_FILE = savedTokenFile;
     if (savedToken === undefined) delete process.env.APP_TOKEN;
     else process.env.APP_TOKEN = savedToken;
     if (savedHost === undefined) delete process.env.SMART_HOST_URL;
@@ -27,6 +30,7 @@ describe('BaasService.isOpenMode — decided by configuration', () => {
   });
   beforeEach(() => {
     delete process.env.APP_TOKEN;
+    delete process.env.APP_TOKEN_FILE;
     delete process.env.SMART_HOST_URL;
   });
 
@@ -49,6 +53,12 @@ describe('BaasService.isOpenMode — decided by configuration', () => {
 
   it('APP_TOKEN + SMART_HOST_URL (deployment context), not authenticated: NOT open', () => {
     process.env.APP_TOKEN = 't';
+    process.env.SMART_HOST_URL = 'http://h';
+    expect(new BaasService(config({})).isOpenMode()).toBe(false);
+  });
+
+  it('APP_TOKEN_FILE + SMART_HOST_URL (the token is only a file), not authenticated: NOT open', () => {
+    process.env.APP_TOKEN_FILE = '/var/run/secrets/hsuite/app-token/APP_TOKEN';
     process.env.SMART_HOST_URL = 'http://h';
     expect(new BaasService(config({})).isOpenMode()).toBe(false);
   });

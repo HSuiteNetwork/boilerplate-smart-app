@@ -57,7 +57,7 @@ const client = new BaasClient({
 ```
 
 A deployed pod uses `BaasClient.fromEnv(process.env, { timeout: 180000 })` (platform-injected
-`APP_TOKEN` + `SMART_HOST_URL` + `APP_ID`).
+`APP_TOKEN_FILE` + `SMART_HOST_URL` + `APP_ID`; the platform refreshes the token in that file).
 
 **App auth (Face A).** `client.authenticate({ chain, walletAddress, publicKey, signFn })` runs the
 app's challenge-response; `createXrplWeb3Signer(seed)` (root export) builds the signer. The client
