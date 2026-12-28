@@ -149,12 +149,12 @@ environment. Every other non-empty var is forwarded (encrypted at rest). You don
 into the manifest.
 
 - **Not forwarded:** `DEV_MODE`, `ALLOW_INSECURE`, `SMART_HOST_URL`, `VALIDATOR_URL`,
-  `GATEWAY_URL` and `SUBSCRIPTION_PENDING_*`. The platform injects its own internal URLs plus
-  `APP_TOKEN`.
+  `GATEWAY_URL` and `SUBSCRIPTION_PENDING_*`. The platform injects its own internal URLs and
+  mounts the app token as the file at `APP_TOKEN_FILE`.
 - **`manifest.backend.env`** is for non-secret overrides (ports, flags). It wins over `.env.local`.
 - **The owner's key never ships.** `XRPL_SEED`, `XRPL_PRIVATE_KEY` and `HSUITE_SIGNER` are withheld
   from the container, and a manifest whose `backend.env` sets one of them is refused. The deployed
-  backend authenticates with the `APP_TOKEN` the platform mints for it (data plane only); owner
+  backend authenticates with the app token in that file, which the platform refreshes (data plane only); owner
   operations stay on your machine. There is no open-mode deploy (`--allow-open-mode` is gone).
 - **Anything else in the file ships too.** Remove `HEDERA_*` (used only by the local e2e
   harness) or deploy with a separate env file.

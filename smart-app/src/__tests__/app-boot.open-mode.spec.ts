@@ -27,6 +27,7 @@ describe('AppModule boot — zero-credential open mode', () => {
     'XRPL_ADDRESS',
     'SUBSCRIPTION_APP_ID',
     'APP_TOKEN',
+    'APP_TOKEN_FILE',
     'APP_ID',
     'SMART_APP_ID',
     'VALIDATOR_API_KEY',

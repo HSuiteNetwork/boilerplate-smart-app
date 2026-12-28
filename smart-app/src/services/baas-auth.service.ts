@@ -73,13 +73,14 @@ export class BaasAuthService {
   /**
    * True when the CONFIGURATION asks for cluster mode — exactly the two ways
    * {@link connect} authenticates: the platform's deployment context
-   * (`APP_TOKEN` + `SMART_HOST_URL`, `BaasClient.fromEnv`'s own test) or the
+   * (`APP_TOKEN_FILE` or `APP_TOKEN`, + `SMART_HOST_URL`, `BaasClient.fromEnv`'s own test) or the
    * local web3 challenge (`SMART_HOST_URL` + `XRPL_SEED` + `XRPL_ADDRESS`).
    * Decided from configuration, never from whether that authentication
    * happened to succeed.
    */
   clusterCredentialsConfigured(): boolean {
-    if (process.env.APP_TOKEN?.trim() && process.env.SMART_HOST_URL?.trim()) return true;
+    const appToken = process.env.APP_TOKEN_FILE?.trim() || process.env.APP_TOKEN?.trim();
+    if (appToken && process.env.SMART_HOST_URL?.trim()) return true;
     return Boolean(
       this.configService.get<string>('SMART_HOST_URL') &&
         this.configService.get<string>('XRPL_SEED') &&

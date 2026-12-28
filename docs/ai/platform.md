@@ -103,7 +103,7 @@ makes every cluster var optional; don't add `.min(1)` back.
 
 | | **Open mode** | **Cluster mode** | **Credentials set, not authenticated** |
 |---|---|---|---|
-| When | No credentials at all | `SMART_HOST_URL` + `XRPL_ADDRESS` + `XRPL_SEED` + `SUBSCRIPTION_APP_ID` set and Face A login succeeded (a deployed pod uses the platform's `APP_TOKEN` instead) | Credentials set but no `SUBSCRIPTION_APP_ID`, or login failed (e.g. `Invalid subscription`, host down), or only `VALIDATOR_API_KEY` |
+| When | No credentials at all | `SMART_HOST_URL` + `XRPL_ADDRESS` + `XRPL_SEED` + `SUBSCRIPTION_APP_ID` set and Face A login succeeded (a deployed pod uses the platform's token file, `APP_TOKEN_FILE`, instead) | Credentials set but no `SUBSCRIPTION_APP_ID`, or login failed (e.g. `Invalid subscription`, host down), or only `VALIDATOR_API_KEY` |
 | Data planes (db / storage / messaging / functions / entities) | In-memory stores (`BaasStoreService`, …): full round-trips, lost on restart | The cluster, through the SDK | — |
 | On-chain routes (`/entities/prepare-*`, `/entities/finalize-*`) | **Honest `503`**: the app won't fabricate a transaction | Real prepared transactions | — |
 | Auth | **None.** The routes touch only local stores, so there is nothing to protect. A one-time `OPEN MODE: no credentials configured …` WARN is logged | A customer bearer on every non-`@Public()` route; a missing one is a 401 naming `CustomerSessionClient.login` | Every non-`@Public()` route answers **503**. The boot log shows `NOT AUTHENTICATED` / `BaaS init failed … Retry n`, and the app retries in the background |
