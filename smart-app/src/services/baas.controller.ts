@@ -273,9 +273,12 @@ export class BaasController {
     const result = await this.baas.storageDownload(cid, extractBearer(authorization));
     res.setHeader('Content-Type', result.contentType);
     res.setHeader('Content-Length', String(result.buffer.length));
-    res.setHeader('Content-Disposition', 'inline');
-    // CIDs are content-addressed — the body for a given cid can never change.
-    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    // One customer's file, served on the dapp's own origin with a type its uploader
+    // chose: never stored by a cache, never rendered as a page of this origin.
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.setHeader('Content-Disposition', 'attachment');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
     res.status(HttpStatus.OK).send(result.buffer);
   }
 

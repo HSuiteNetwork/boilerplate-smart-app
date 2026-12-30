@@ -306,6 +306,29 @@ describe('BaasController', () => {
 
   // ── Storage delete (DELETE /baas/storage/:id) ────────────────────────────
 
+  describe('storageDownload', () => {
+    it('is never cached and never rendered on the app origin, whatever type the uploader chose', async () => {
+      (baasMock.isRegistered as jest.Mock).mockReturnValue(true);
+      baasMock.storageDownload = jest
+        .fn()
+        .mockResolvedValue({ buffer: Buffer.from('<script>1</script>'), contentType: 'text/html' });
+      const headers: Record<string, string> = {};
+      const res = {
+        setHeader: (name: string, value: string) => void (headers[name.toLowerCase()] = value),
+        status: () => res,
+        send: jest.fn(),
+      };
+      await controller.storageDownload('Qm1', res as never, 'Bearer cust-jwt');
+      expect(headers).toMatchObject({
+        'cache-control': 'private, no-store',
+        'content-disposition': 'attachment',
+        'x-content-type-options': 'nosniff',
+        'content-security-policy': "default-src 'none'; sandbox",
+      });
+      expect(res.send).toHaveBeenCalledWith(Buffer.from('<script>1</script>'));
+    });
+  });
+
   describe('storageDelete', () => {
     describe('in-memory mode', () => {
       it('removes a stored file by fileId (204, no body)', async () => {

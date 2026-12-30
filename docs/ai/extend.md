@@ -105,6 +105,11 @@ no `:param` catch-all (`/notes/*`) is order-independent. A literal route under a
 a catch-all must register first: see the `AGENTS.md` invariant "Declaration order is route
 precedence". Don't re-provide `MetricsStoreService` (`AGENTS.md` invariants).
 
+`RouteParamPipe` (`src/common/route-param.pipe.ts`) is global: every `@Param()` must be one URL path
+segment (no `/`, no dot segment, no percent escape), `:chain` a supported ledger, and `:collection` /
+`:functionId` not a name the host reserves; anything else is a 400. An id that arrives in a **body**
+and ends up in an SDK path is yours to check: `z.string().refine(isPathSegment)`.
+
 ### A4. Controller auth
 
 `CustomerSessionGuard` is global (`APP_GUARD` in `app.module.ts`), so every route is guarded by

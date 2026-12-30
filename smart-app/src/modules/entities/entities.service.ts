@@ -3,6 +3,7 @@ import {
   GatewayTimeoutException,
   Injectable,
   Logger,
+  NotFoundException,
   Optional,
   ServiceUnavailableException,
 } from '@nestjs/common';
@@ -224,8 +225,9 @@ export class EntitiesService {
   async prepareCreateAccount(
     dto: PrepareCreateAccountDto,
     customerToken?: string,
+    owner?: string,
   ): Promise<PreparedAccountCreation> {
-    return this.entityOp(
+    const prepared = await this.entityOp(
       'entities.prepareCreateAccount',
       (e) =>
         this.withTimeout('entities.prepareCreateAccount', async () =>
@@ -241,6 +243,7 @@ export class EntitiesService {
         ),
       customerToken,
     );
+    return this.recordOwnership(prepared, owner);
   }
 
   /**
@@ -254,20 +257,22 @@ export class EntitiesService {
     owner?: string,
     customerToken?: string,
   ): Promise<EntityCreationResult> {
-    const result = await this.entityOp<EntityCreationResult>(
-      'entities.executeCreateAccount',
-      (e) =>
-        this.withTimeout('entities.executeCreateAccount', async () =>
-          requireProduct(await e.executeCreateAccount(
-            this.toSdk({
-              entityId: dto.entityId,
-              chain: dto.chain,
-              signedFundingBlob: dto.signedFundingBlob,
-              createTxId: dto.createTxId,
-            }),
-          )),
-        ),
-      customerToken,
+    const result = await this.finalizeFor(dto.entityId, owner, () =>
+      this.entityOp<EntityCreationResult>(
+        'entities.executeCreateAccount',
+        (e) =>
+          this.withTimeout('entities.executeCreateAccount', async () =>
+            requireProduct(await e.executeCreateAccount(
+              this.toSdk({
+                entityId: dto.entityId,
+                chain: dto.chain,
+                signedFundingBlob: dto.signedFundingBlob,
+                createTxId: dto.createTxId,
+              }),
+            )),
+          ),
+        customerToken,
+      ),
     );
     return this.recordOwnership(result, owner);
   }
@@ -280,8 +285,9 @@ export class EntitiesService {
   async prepareCreateToken(
     dto: PrepareCreateTokenDto,
     customerToken?: string,
+    owner?: string,
   ): Promise<PreparedTokenCreation> {
-    return this.entityOp(
+    const prepared = await this.entityOp(
       'entities.prepareCreateToken',
       (e) =>
         this.withTimeout('entities.prepareCreateToken', async () =>
@@ -301,6 +307,7 @@ export class EntitiesService {
         ),
       customerToken,
     );
+    return this.recordOwnership(prepared, owner);
   }
 
   /** FINALIZE half of the end-user-pays token-create flow (the account finalize, for a token). */
@@ -309,19 +316,21 @@ export class EntitiesService {
     owner?: string,
     customerToken?: string,
   ): Promise<EntityCreationResult> {
-    const result = await this.entityOp<EntityCreationResult>(
-      'entities.executeCreateToken',
-      (e) =>
-        this.withTimeout('entities.executeCreateToken', async () =>
-          requireProduct(await e.executeCreateToken(
-            this.toSdk({
-              entityId: dto.entityId,
-              chain: dto.chain,
-              signedFundingBlob: dto.signedFundingBlob,
-            }),
-          )),
-        ),
-      customerToken,
+    const result = await this.finalizeFor(dto.entityId, owner, () =>
+      this.entityOp<EntityCreationResult>(
+        'entities.executeCreateToken',
+        (e) =>
+          this.withTimeout('entities.executeCreateToken', async () =>
+            requireProduct(await e.executeCreateToken(
+              this.toSdk({
+                entityId: dto.entityId,
+                chain: dto.chain,
+                signedFundingBlob: dto.signedFundingBlob,
+              }),
+            )),
+          ),
+        customerToken,
+      ),
     );
     return this.recordOwnership(result, owner);
   }
@@ -330,6 +339,7 @@ export class EntitiesService {
   async prepareCreateAgent(
     dto: PrepareCreateAgentDto,
     customerToken?: string,
+    owner?: string,
   ): Promise<PreparedAgentCreation> {
     const req = this.toSdk<Parameters<BaasClient['entities']['prepareCreateAgent']>[0]>({
       primaryChain: dto.primaryChain,
@@ -351,7 +361,10 @@ export class EntitiesService {
         customerToken,
       );
     // A customer's agent is theirs only under the intent their wallet signed.
-    return customerToken ? createUnderIntent(dto.creationIntent, prepare) : prepare();
+    return this.recordOwnership(
+      await (customerToken ? createUnderIntent(dto.creationIntent, prepare) : prepare()),
+      owner,
+    );
   }
 
   /** FINALIZE half of the end-user-pays agent-create flow. */
@@ -360,20 +373,22 @@ export class EntitiesService {
     owner?: string,
     customerToken?: string,
   ): Promise<EntityCreationResult> {
-    const result = await this.entityOp<EntityCreationResult>(
-      'entities.executeCreateAgent',
-      (e) =>
-        this.withTimeout('entities.executeCreateAgent', async () =>
-          requireProduct(await e.executeCreateAgent(
-            this.toSdk({
-              entityId: dto.entityId,
-              chain: dto.chain,
-              signedFundingBlob: dto.signedFundingBlob,
-              createTxId: dto.createTxId,
-            }),
-          )),
-        ),
-      customerToken,
+    const result = await this.finalizeFor(dto.entityId, owner, () =>
+      this.entityOp<EntityCreationResult>(
+        'entities.executeCreateAgent',
+        (e) =>
+          this.withTimeout('entities.executeCreateAgent', async () =>
+            requireProduct(await e.executeCreateAgent(
+              this.toSdk({
+                entityId: dto.entityId,
+                chain: dto.chain,
+                signedFundingBlob: dto.signedFundingBlob,
+                createTxId: dto.createTxId,
+              }),
+            )),
+          ),
+        customerToken,
+      ),
     );
     // The SDK resolves a finalized agent only with its registry `agentId`; a
     // result without one throws `OperationResultInvalidError` (a 502 here). So
@@ -409,6 +424,24 @@ export class EntitiesService {
       );
     const result = customerToken ? await createUnderIntent(dto.creationIntent, create) : await create();
     return this.recordOwnership(result, owner, result.entityId);
+  }
+
+  /**
+   * Run the FINALIZE half for `caller`: only the customer who prepared the
+   * draft. A draft this instance recorded for another customer is refused here;
+   * one it has no record of (prepared on another replica) is refused by the
+   * host, which binds the draft to its preparer too. Both answer what an
+   * unknown id answers, so the reply never says that a draft exists.
+   */
+  private async finalizeFor<T>(entityId: string, caller: string | undefined, finalize: () => Promise<T>): Promise<T> {
+    const notFound = () => new NotFoundException(`entity ${entityId} not found`);
+    const preparer = this.ownership.getOwner(entityId);
+    if (caller && preparer && preparer !== caller) throw notFound();
+    try {
+      return await finalize();
+    } catch (error) {
+      throw (error as { statusCode?: number }).statusCode === 404 ? notFound() : error;
+    }
   }
 
   /** Record `owner` and the executable `agentId` for a newly created entity. */
@@ -484,7 +517,8 @@ export class EntitiesService {
     );
     return {
       ...info,
-      owner: this.ownership.getOwner(info.entityId) ?? info.owner,
+      // The host decides who owns an entity; the local record only fills a gap.
+      owner: info.owner ?? this.ownership.getOwner(info.entityId),
       agentId: ownedAgentId ?? clusterAgentId ?? implicitAgentId,
     };
   }

@@ -107,8 +107,8 @@ What the tiers mean on the host:
 - **Scope** binds a write to the customer; their reads see only their objects (anyone else's id is
   a 404). A function deploy is theirs (`deployingCustomer`); they see their own functions plus the
   app's shared ones.
-- **Claim** is the app vouching. The customer **owns** an agent and a two-phase (prepare/execute)
-  entity. A single-shot token / account / topic stays app-owned, with the customer attributed.
+- **Claim** is the app vouching. The customer **owns** an agent. A token / account / topic,
+  single-shot or two-phase (prepare/execute), stays app-owned, with the customer attributed.
   A customer's two-phase draft is finalized only through that same customer's claim.
 - **Principal** acts as the bearer's wallet. This app's one call site is the entity delete
   (`smart-app/src/modules/entities/entities.service.ts`):

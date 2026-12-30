@@ -30,8 +30,8 @@ type OwnershipRecord = {
  * App-created entities are SHARED — no record here means `owner === undefined`
  * (app-owned, visible to everyone, NOT user-manageable). An entity a user creates
  * via the Entities tab gets an owner record keyed by `entityId → { owner }`; only
- * that owner sees it (beyond the shared set). Enforcement is APP-SIDE: this
- * registry decides what each user sees (same approach as functions).
+ * that owner may finalize its draft here. The HOST decides what each user sees and
+ * owns; this record only fills in an owner the host does not name.
  *
  * Unlike the function registry there is NO `paused` flag: entities are visibility
  * (and optionally delete-) scoped only, never paused/resumed.
@@ -92,10 +92,14 @@ export class EntityOwnershipRegistry {
     }
   }
 
-  /** Record `owner` as the user who created `entityId`. Preserves any existing agentId. */
+  /**
+   * Record `owner` as the user who created `entityId`. The first owner stays:
+   * a later call never reassigns the entity. Preserves any existing agentId.
+   */
   setOwner(entityId: string, owner: string): void {
     const map = this.map();
     const existing = map.get(entityId);
+    if (existing?.owner) return;
     map.set(entityId, { ...existing, owner });
     this.persist();
   }

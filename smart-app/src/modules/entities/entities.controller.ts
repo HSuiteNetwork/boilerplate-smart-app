@@ -129,7 +129,11 @@ export class EntitiesController {
           'against a cluster before creating a rule-bound account.',
       );
     }
-    return this.entities.prepareCreateAccount(dto, extractBearer(request.headers?.authorization));
+    return this.entities.prepareCreateAccount(
+      dto,
+      extractBearer(request.headers?.authorization),
+      request.customer?.customerAddress,
+    );
   }
 
   @Post('finalize-account')
@@ -175,7 +179,11 @@ export class EntitiesController {
           'against a cluster before creating a rule-bound token.',
       );
     }
-    return this.entities.prepareCreateToken(dto, extractBearer(request.headers?.authorization));
+    return this.entities.prepareCreateToken(
+      dto,
+      extractBearer(request.headers?.authorization),
+      request.customer?.customerAddress,
+    );
   }
 
   @Post('finalize-token')
@@ -221,7 +229,11 @@ export class EntitiesController {
           'against a cluster before creating a rule-bound agent.',
       );
     }
-    return this.entities.prepareCreateAgent(dto, extractBearer(request.headers?.authorization));
+    return this.entities.prepareCreateAgent(
+      dto,
+      extractBearer(request.headers?.authorization),
+      request.customer?.customerAddress,
+    );
   }
 
   @Post('finalize-agent')

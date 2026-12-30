@@ -608,6 +608,31 @@ describe('customer-serving routes → real SDK → host: the caller rides every 
     });
   });
 
+  describe('a route param that would address another upstream route is a 400, and nothing is sent', () => {
+    it.each([
+      ['GET', '/baas/db/collections'],
+      ['POST', '/baas/db/collections'],
+      ['DELETE', '/baas/db/collections/notes'],
+      ['DELETE', '/baas/db/COLLECTIONS/notes'],
+      ['GET', '/baas/db/stats'],
+      ['GET', '/baas/db/state/root'],
+      ['GET', '/baas/db/.%2F./app-other'],
+      ['GET', '/baas/storage/download/.%2F.'],
+      ['GET', '/functions/%252e%252e'],
+      ['GET', '/functions/stats'],
+      ['GET', '/entities/.%2F.'],
+    ])('%s %s', async (method, path) => {
+      const res = await call('tok-A', method, path, method === 'POST' ? { name: 'x' } : undefined);
+      expect({ path, status: res.status }).toEqual({ path, status: 400 });
+      expect(hostCalls()).toEqual([]);
+    });
+
+    it.each(['../x', 'a%2Fb'])('nor a published topic %j', async (topic) => {
+      expect((await call('tok-A', 'POST', '/baas/messaging/publish', { topic, payload: 'x' })).status).toBe(400);
+      expect(hostCalls()).toEqual([]);
+    });
+  });
+
   describe('customer A / customer B isolation on the functions plane', () => {
     it('B cannot read the logs of A\'s function (404), and sees only their own runs on a shared one', async () => {
       const a = await call('tok-A', 'POST', '/functions', { name: 'a-private', code: 'A' });
@@ -1012,6 +1037,21 @@ describe('customer-serving routes → real SDK → host: the caller rides every 
         expect(done.body.agentId).toBe(registryAgentId(prepared.body.entityId));
       }
       expectAllSponsoredForA(finalize);
+    });
+
+    it.each([
+      ['account', () => ({ chain: 'xrpl', ruleRef: xrplRef, payerAccountId: A })],
+      ['token', () => ({ chain: 'xrpl', name: 'T', symbol: 'TT', decimals: 6, initialSupply: '1', ruleRef: xrplRef, payerAccountId: A })],
+      ['agent', agentBody],
+    ])("%s two-phase: B cannot finalize A's draft, and A still can", async (type, body) => {
+      const prepared = await call('tok-A', 'POST', `/entities/prepare-${type}`, body());
+      const finalize = { entityId: prepared.body.entityId, chain: 'xrpl', signedFundingBlob: 'signed' };
+      seen.length = 0;
+      const refused = await call('tok-B', 'POST', `/entities/finalize-${type}`, finalize);
+      expect(refused.status).toBe(404);
+      expect(refused.body.message).toBe(`entity ${finalize.entityId} not found`);
+      expect(hostCalls()).toEqual([]);
+      expect((await call('tok-A', 'POST', `/entities/finalize-${type}`, finalize)).status).toBe(201);
     });
 
     it('a finalized agent the host returns without its registry agentId is a 502 naming the operation', async () => {

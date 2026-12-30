@@ -47,6 +47,13 @@ describe('EntityOwnershipRegistry', () => {
     expect(reg.getOwner('ent-1')).toBe('rAlice');
   });
 
+  it('setOwner keeps the first owner', () => {
+    const reg = new EntityOwnershipRegistry('');
+    reg.setOwner('ent-1', 'rAlice');
+    reg.setOwner('ent-1', 'rBob');
+    expect(reg.getOwner('ent-1')).toBe('rAlice');
+  });
+
   it('getOwner returns undefined for an unrecorded (app-owned/shared) entity', () => {
     const reg = new EntityOwnershipRegistry('');
     expect(reg.getOwner('never-recorded')).toBeUndefined();
@@ -162,7 +169,7 @@ describe('EntitiesService', () => {
     // waits and resolves the product; an admission that still comes back is not a product.
     describe('waited creates (SDK 12)', () => {
       const withCreate = (createToken: jest.Mock) => {
-        const ownership = { setOwner: jest.fn(), setAgentId: jest.fn() };
+        const ownership = { getOwner: jest.fn(), setOwner: jest.fn(), setAgentId: jest.fn() };
         const baas = {
           isRegistered: () => true,
           getBaasClient: () => ({ entities: { createToken } } as any),
@@ -201,7 +208,7 @@ describe('EntitiesService', () => {
 
       describe('a waited agent finalize', () => {
         const withExecute = (executeCreateAgent: jest.Mock) => {
-          const ownership = { setOwner: jest.fn(), setAgentId: jest.fn() };
+          const ownership = { getOwner: jest.fn(), setOwner: jest.fn(), setAgentId: jest.fn() };
           const baas = {
             isRegistered: () => true,
             getBaasClient: () => ({ entities: { executeCreateAgent } } as any),
@@ -682,6 +689,41 @@ describe('EntitiesService', () => {
    * NO owner) scopes visibility. Constructed with `new EntitiesService(baas, '')`
    * so the registry stays in-memory (no file writes in tests).
    */
+  describe('who the host says owns and finalizes', () => {
+    const withEntities = (entities: Record<string, jest.Mock>) =>
+      new EntitiesService(
+        {
+          isRegistered: () => true,
+            getBaasClient: () => ({ entities }),
+          forCustomer: () => ({ entities }),
+        } as unknown as BaasService,
+        '',
+      );
+
+    it('the host names the owner; the local record only fills in one it leaves out', async () => {
+      const get = jest.fn().mockResolvedValue({ entityId: 'ent_1', type: 'token', chainAccounts: {} });
+      const service = withEntities({ get });
+      (service as any).ownership.setOwner('ent_1', 'rLocal');
+      expect((await service.findOne('ent_1', 'cust-jwt'))?.owner).toBe('rLocal');
+      get.mockResolvedValue({ entityId: 'ent_1', type: 'token', chainAccounts: {}, owner: 'rHost' });
+      expect((await service.findOne('ent_1', 'cust-jwt'))?.owner).toBe('rHost');
+    });
+
+    it("another customer's draft and an unknown id get the same answer", async () => {
+      const execute = jest.fn().mockRejectedValue(Object.assign(new Error('Entity not found'), { statusCode: 404 }));
+      const service = withEntities({ executeCreateAccount: execute });
+      (service as any).ownership.setOwner('ent_1', 'rAlice');
+      const finalize = (entityId: string) =>
+        service.finalizeCreateAccount({ entityId, chain: 'xrpl' } as never, 'rBob', 'cust-jwt').catch((e) => e);
+      const foreign = await finalize('ent_1');
+      expect(execute).not.toHaveBeenCalled();
+      const unknown = await finalize('ent_2');
+      expect(execute).toHaveBeenCalledTimes(1);
+      expect(foreign.getResponse()).toEqual({ statusCode: 404, error: 'Not Found', message: 'entity ent_1 not found' });
+      expect(unknown.getResponse()).toEqual({ ...foreign.getResponse(), message: 'entity ent_2 not found' });
+    });
+  });
+
   describe('two-tier ownership', () => {
     type StoredEntity = EntityInfo;
 
@@ -1135,7 +1177,7 @@ describe('EntitiesController', () => {
         prepared: [],
       });
       const out = await controller.prepareAccount(prepareDto, noCustomer);
-      expect(mock.prepareCreateAccount).toHaveBeenCalledWith(prepareDto, undefined);
+      expect(mock.prepareCreateAccount).toHaveBeenCalledWith(prepareDto, undefined, undefined);
       expect(out.entityId).toBe('ent_1');
     });
 
@@ -1149,7 +1191,7 @@ describe('EntitiesController', () => {
         prepared: [],
       });
       await controller.prepareAccount(prepareDto, reqWithBearer('rUser1', 'cust-jwt'));
-      expect(mock.prepareCreateAccount).toHaveBeenCalledWith(prepareDto, 'cust-jwt');
+      expect(mock.prepareCreateAccount).toHaveBeenCalledWith(prepareDto, 'cust-jwt', 'rUser1');
     });
 
     it('cluster mode: finalizeAccount proxies and returns the REAL account', async () => {
@@ -1214,7 +1256,7 @@ describe('EntitiesController', () => {
         prepared: [],
       });
       const out = await controller.prepareToken(prepareDto, noCustomer);
-      expect(mock.prepareCreateToken).toHaveBeenCalledWith(prepareDto, undefined);
+      expect(mock.prepareCreateToken).toHaveBeenCalledWith(prepareDto, undefined, undefined);
       expect(out.entityId).toBe('tok_1');
     });
 
@@ -1277,7 +1319,7 @@ describe('EntitiesController', () => {
         prepared: [],
       });
       const out = await controller.prepareAgent(prepareDto, noCustomer);
-      expect(mock.prepareCreateAgent).toHaveBeenCalledWith(prepareDto, undefined);
+      expect(mock.prepareCreateAgent).toHaveBeenCalledWith(prepareDto, undefined, undefined);
       expect(out.entityId).toBe('agt_1');
     });
 

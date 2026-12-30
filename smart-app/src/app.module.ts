@@ -1,6 +1,6 @@
 import { Module, Logger, Provider } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { SdkRequestContextInterceptor } from '@hsuite/smart-engines-sdk/nestjs';
 import { join } from 'path';
@@ -14,6 +14,7 @@ import { TransfersModule } from './modules/transfers/transfers.module';
 import { RulesModule } from './modules/rules/rules.module';
 import { EntitiesModule } from './modules/entities/entities.module';
 import { BaasModule } from './services/baas.module';
+import { RouteParamPipe } from './common/route-param.pipe';
 import { PerformanceInterceptor } from './common/interceptors/performance.interceptor';
 import { MetricsStoreModule } from './services/metrics-store.module';
 import { SmartEngineServiceModule } from './services/smart-engine-service.module';
@@ -40,6 +41,8 @@ import { SmartEngineServiceModule } from './services/smart-engine-service.module
 export const CUSTOMER_REQUEST_ENHANCERS: Provider[] = [
   { provide: APP_GUARD, useClass: CustomerSessionGuard },
   { provide: APP_INTERCEPTOR, useClass: SdkRequestContextInterceptor },
+  // A route param may not re-route the upstream call built from it.
+  { provide: APP_PIPE, useClass: RouteParamPipe },
 ];
 
 @Module({
