@@ -134,10 +134,10 @@ export class BaasAuthService {
    * Build a Web3 signer from the smart-app's XRPL credentials.
    *
    * The SDK's `createXrplWeb3Signer(seed)` is the single source of truth for
-   * the `(chain, address, publicKey, signFn)` tuple consumed by every
+   * the `(chain, address, publicKey, signPurpose)` tuple consumed by every
    * authentication flow in the platform (`BaasClient.authenticate`,
    * `SmartEngineClient.connectToCluster`, `ValidatorAuthClient.authenticate
-   * WithSigner`). Re-deriving the wallet, hex-encoding, and calling
+   * WithSigner`). Re-deriving the wallet, building the preimage, and calling
    * `ripple-keypairs.sign` inline — as a previous revision of this file did
    * — duplicates SDK internals and risks drifting from the validator's
    * verifier semantics.
@@ -151,8 +151,7 @@ export class BaasAuthService {
     if (!seed || !address) return null;
     // Base58 family seed (`s...`) → the SDK factory. Raw hex private key
     // (`00…`/`ED…`, what the HSuite wallet exports) → the hex signer, same
-    // Web3Signer shape and challenge encoding (see xrpl-hex-signer.ts + the
-    // E2E harness this mirrors).
+    // Web3Signer shape and signing (see xrpl-hex-signer.ts).
     const signer = seed.startsWith('s')
       ? createXrplWeb3Signer(seed)
       : hexKeyXrplSigner(seed);
@@ -281,25 +280,25 @@ export class BaasAuthService {
       //
       //   1. POST /api/auth/challenge  { chain, walletAddress, appId }
       //        → { challengeId, message }
-      //   2. signFn(message)
+      //   2. signPurpose('login-challenge', message)
       //        → hex-encoded signature
       //   3. POST /api/auth/verify     { challengeId, signature, publicKey }
       //        → { token, sessionInfo }
       //
-      // `signerInfo.signFn` was produced by `createXrplWeb3Signer(seed)`
-      // (UTF-8 → upper-hex → ripple-keypairs.sign), matching what the
-      // validator's `xrpl-web3-verifier.service.ts` expects on the verify
-      // side. No hex-encoding gymnastics belong in this file.
+      // `signerInfo.signPurpose` comes from the SDK's signers: it checks that
+      // the challenge names this wallet, then signs the purpose preimage. The
+      // validators refuse a key's signature over the bare message. No preimage
+      // or hex encoding belongs in this file.
       this.logger.log('BaaS auth step 1/3: requesting challenge from host…');
       const authResult = await client.authenticate({
         chain: signerInfo.chain,
         walletAddress: signerInfo.address,
         publicKey: signerInfo.publicKey,
-        signFn: (message) => {
+        signPurpose: (purpose, message) => {
           this.logger.log(
             `BaaS auth step 2/3: signing challenge (${message.length} chars) with ${signerInfo.chain} wallet`,
           );
-          return signerInfo.signFn(message);
+          return signerInfo.signPurpose(purpose, message);
         },
       });
       this.s.sessionToken = authResult.token;
@@ -349,7 +348,7 @@ export class BaasAuthService {
       chain: signerInfo.chain,
       walletAddress: signerInfo.address,
       publicKey: signerInfo.publicKey,
-      signFn: (message) => signerInfo.signFn(message),
+      signPurpose: (purpose, message) => signerInfo.signPurpose(purpose, message),
     });
     this.s.sessionToken = authResult.token;
     this.logger.log('BaaS session re-authenticated.');

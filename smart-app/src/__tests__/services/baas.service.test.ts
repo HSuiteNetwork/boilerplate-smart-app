@@ -42,7 +42,7 @@ jest.mock('@hsuite/smart-engines-sdk', () => {
       chain: 'xrpl',
       address: 'rWallet',
       publicKey: 'ED-FAKE-PUBKEY',
-      signFn: jest.fn().mockReturnValue('FAKE_SIG'),
+      signPurpose: jest.fn().mockReturnValue('FAKE_SIG'),
       wallet: { classicAddress: 'rWallet', publicKey: 'ED-FAKE-PUBKEY' },
     }),
   };

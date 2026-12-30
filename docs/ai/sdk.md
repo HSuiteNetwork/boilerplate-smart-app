@@ -59,8 +59,11 @@ const client = new BaasClient({
 A deployed pod uses `BaasClient.fromEnv(process.env, { timeout: 180000 })` (platform-injected
 `APP_TOKEN_FILE` + `SMART_HOST_URL` + `APP_ID`; the platform refreshes the token in that file).
 
-**App auth (Face A).** `client.authenticate({ chain, walletAddress, publicKey, signFn })` runs the
-app's challenge-response; `createXrplWeb3Signer(seed)` (root export) builds the signer. The client
+**App auth (Face A).** `client.authenticate({ chain, walletAddress, publicKey, signPurpose })` runs
+the app's challenge-response; `createXrplWeb3Signer(seed)` or, for a hex key, `createXrplKeySigner`
+(root exports) builds the signer. A key held in code signs only for a named purpose
+(`'login-challenge'` here), never bare text: the validators refuse a key's signature over the bare
+message. `signFn` is for wallets, which sign under their own framing. The client
 re-authenticates on a 401 by itself; `baas-auth.service.ts` owns the lifecycle and the
 `withReauth` wrapper, so extend it rather than re-implementing.
 
@@ -144,8 +147,8 @@ app's own. A timer or memoised value created inside a customer request inherits 
 |---|---|---|
 | `createToken` / `createAccount` / `createTopic` | `platformPaid: true`: single-shot, the quorum signs, the app is billed | Hedera tokens must use it. It refuses the XRPL issuance fields (`currency`, `compliant`, `wipeable`, `creationIntent`) |
 | the same three | `fundWith` (+ `payerAccountId`): the SDK runs prepare → fund → execute itself | Neither on a payer-funded chain → refused before any HTTP call. Both → refused |
-| any type, XRPL | two-phase only: `prepareCreate*` → the payer signs `prepared` → `executeCreate*({ entityId, chain, signedFundingBlob })` | The validator has no single-shot XRPL create |
-| `createAgent` | always platform-paid | `primaryChain` polkadot / bitcoin / solana only; an XRPL agent is `prepareCreateAgent` → `executeCreateAgent` |
+| any type, XRPL | two-phase only: `prepareCreate*` → the payer signs `prepared` → `executeCreate*({ entityId, chain, signedFundingBlob })` | There is no single-shot XRPL create |
+| `createAgent` | always platform-paid | `primaryChain` polkadot / bitcoin only; an XRPL agent is `prepareCreateAgent` → `executeCreateAgent` |
 
 Served to a customer, every platform-paid write needs `{ sponsorCustomerWrite: true }`; the
 execute half (`executeCreate*`) is claim-tier and is sent without it. This app:
@@ -384,8 +387,8 @@ if (isSdkHttpError(err)) {
 | `onBehalfOf`, or a customer bearer in `headers.Authorization`, on a platform-paid route | 403 (the SDK refuses `onBehalfOf` before sending; the host refuses the raw header). Use the view plus `{ sponsorCustomerWrite: true }` |
 | A customer's platform-paid write without `sponsorCustomerWrite` | Refused (403) before sending, also ambiently inside a customer request. `asApp` does not lift it |
 | `createToken` / `createAccount` / `createTopic` with neither `platformPaid: true` nor `fundWith` | Refused before any HTTP call. Pick one; never both |
-| Single-shot create on XRPL | The validator refuses it. Two-phase `prepareCreate*` → `executeCreate*` |
-| `createAgent` / `agents.register` with `primaryChain: 'xrpl'` (or none) | Refused client-side. `AGENT_SYNC_CHAINS` = polkadot / bitcoin / solana; XRPL agents use `entities.prepareCreateAgent` |
+| Single-shot account / token create on XRPL, Solana or Stellar | Refused: the app's or customer's own wallet funds the reserve. Pass `fundWith`, or two-phase `prepareCreate*` → `executeCreate*` |
+| `createAgent` / `agents.register` with `primaryChain: 'xrpl'` or `'solana'` (or none) | Refused client-side. `AGENT_SYNC_CHAINS` = polkadot / bitcoin; XRPL agents use `entities.prepareCreateAgent` |
 | `entities.delete(id, { onBehalfOf })` | Refused: identity goes in the third argument |
 | The SDK default timeout (30 s) on XRPL `execute-create` | This repo sets `timeout: 180_000`. Never blind-retry a create: the first may have landed on-chain, and a retry mints a duplicate |
 | Passing `securityMode` on a create | Not a request field: it comes from the bound rule. Read it back from `EntityInfo.securityMode` |

@@ -895,7 +895,9 @@ describe('customer-serving routes → real SDK → host: the caller rides every 
     it.each([
       ['/entities/create-account', 'account', { chain: 'xrpl', ruleRef: { chain: 'xrpl', topicId: '0.0.1', consensusTimestamp: 'ts-1' } }],
       ['/entities/create-token', 'token', { chain: 'xrpl', name: 'T', symbol: 'TT', decimals: 6, initialSupply: '1', ruleRef: { chain: 'xrpl', topicId: '0.0.1', consensusTimestamp: 'ts-1' } }],
-    ] as const)('%s on xrpl for a customer: 400 naming prepare/finalize, nothing reaches the host', async (path, entity, body) => {
+      ['/entities/create-account', 'account', { chain: 'solana', ruleRef: { chain: 'solana', topicId: '0.0.1', consensusTimestamp: 'ts-1' } }],
+      ['/entities/create-token', 'token', { chain: 'stellar', name: 'T', symbol: 'TT', decimals: 6, initialSupply: '1', ruleRef: { chain: 'stellar', topicId: '0.0.1', consensusTimestamp: 'ts-1' } }],
+    ] as const)('%s on a chain whose payer funds the reserve, for a customer: 400 naming prepare/finalize, nothing reaches the host', async (path, entity, body) => {
       const res = await call('tok-A', 'POST', path, body);
       expect(res.status).toBe(400);
       expect(res.body.message).toContain(`/entities/prepare-${entity}`);
@@ -907,8 +909,8 @@ describe('customer-serving routes → real SDK → host: the caller rides every 
     const A = SESSIONS['tok-A'].customerAddress;
     const xrplRef = { chain: 'xrpl', topicId: '0.0.1', consensusTimestamp: 'ts-1' };
     const hederaRef = { chain: 'hedera', topicId: '0.0.1', consensusTimestamp: '1.1' };
-    /** A synchronous agent create is served on polkadot / bitcoin / solana only (SDK 11). */
-    const solanaRef = { chain: 'solana', topicId: '0.0.1', consensusTimestamp: '1.2' };
+    /** A synchronous agent create is served on polkadot / bitcoin only (SDK 14). */
+    const polkadotRef = { chain: 'polkadot', topicId: '0.0.1', consensusTimestamp: '1.2' };
     let nonce = 0;
     /** An agent creation intent as A's wallet signs it (the app never verifies the signature; the host does). */
     const intentFor = (owner: string) => ({
@@ -975,7 +977,7 @@ describe('customer-serving routes → real SDK → host: the caller rides every 
       ['/entities/create-token', () => ({ chain: 'hedera', name: 'T', symbol: 'T', decimals: 0, initialSupply: '0', ruleRef: hederaRef })],
       ['/entities/create-account', () => ({ chain: 'hedera', ruleRef: hederaRef })],
       ['/entities/create-topic', () => ({ chain: 'hedera', ruleRef: hederaRef })],
-      ['/entities/create-agent', () => ({ primaryChain: 'solana', ruleRef: solanaRef, name: 'Bot', creationIntent: intentFor(A) })],
+      ['/entities/create-agent', () => ({ primaryChain: 'polkadot', ruleRef: polkadotRef, name: 'Bot', creationIntent: intentFor(A) })],
       ['/entities/prepare-account', () => ({ chain: 'xrpl', ruleRef: xrplRef, payerAccountId: A })],
       [
         '/entities/prepare-token',
@@ -1033,7 +1035,7 @@ describe('customer-serving routes → real SDK → host: the caller rides every 
     });
 
     it.each([
-      ['/entities/create-agent', { primaryChain: 'solana', ruleRef: solanaRef, name: 'Bot' }],
+      ['/entities/create-agent', { primaryChain: 'polkadot', ruleRef: polkadotRef, name: 'Bot' }],
       ['/entities/prepare-agent', { primaryChain: 'xrpl', ruleRef: xrplRef, name: 'Bot', payerAccountId: A }],
     ])("%s: the agent is A's, made under A's signed intent; without one it is a 400 and nothing reaches the host", async (path, bare) => {
       const intent = intentFor(A);

@@ -18,8 +18,8 @@ repeat them.
   agent: `registerWithIntent`, `get`, `list`, `fund`, `trade`, `withdraw`, `execute`, `pause` /
   `resume` / `revoke` / `delete`, `updateRules`, `getEvents`, `getBalances`, `approve` / `reject`.
   Every write is claim-tier; the view sends the claim for you.
-- **Chains.** `primaryChain` is required and must be in `AGENT_SYNC_CHAINS` (polkadot, bitcoin,
-  solana). The SDK refuses anything else, `xrpl` included, before any call. An XRPL agent is created
+- **Chains.** `primaryChain` is required and must be in `AGENT_SYNC_CHAINS` (polkadot,
+  bitcoin). The SDK refuses anything else, `xrpl` and `solana` included, before any call. An XRPL agent is created
   through the entities two-phase create instead (`entities.prepareCreateAgent` →
   `executeCreateAgent`), which this app already serves as `POST /entities/prepare-agent` →
   `/entities/finalize-agent`; the customer owns the result.
@@ -49,9 +49,9 @@ repeat them.
 
    const validatorRules = buildDefaultAgentValidatorRules();   // or your Rules.forAgent()…build()
    const { proof } = await signEntityCreateIntent(customerSigner, {
-     network, appId, entityType: 'agent', chain: 'solana', rule: validatorRules,
+     network, appId, entityType: 'agent', chain: 'polkadot', rule: validatorRules,
    });
-   // POST { name, type, primaryChain: 'solana', rulesConfig, creationIntent: proof, validatorRules }
+   // POST { name, type, primaryChain: 'polkadot', rulesConfig, creationIntent: proof, validatorRules }
    ```
 
    `customerSigner` is `{ chain, walletAddress, publicKey?, signFn }`. The intent must be
