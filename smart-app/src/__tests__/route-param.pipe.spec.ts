@@ -32,6 +32,7 @@ describe('RouteParamPipe', () => {
   it.each([
     ['chain', 'xrpl'],
     ['chain', 'stellar'],
+    ['chain', 'bitcoin'],
     ['collection', 'notes'],
     ['id', 'collections'],
   ])('passes :%s = %j through', (data, value) => {

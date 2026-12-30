@@ -1,7 +1,7 @@
 import { type ArgumentMetadata, BadRequestException, Injectable, type PipeTransform } from '@nestjs/common';
 
-/** The ledgers the engines serve; `:chain` is a path segment of the validator call. */
-const CHAINS: readonly string[] = ['hedera', 'xrpl', 'polkadot', 'solana', 'stellar'];
+/** The SDK's `ChainType`; `:chain` is a path segment of the validator call. */
+const CHAINS: readonly string[] = ['hedera', 'xrpl', 'polkadot', 'solana', 'stellar', 'ethereum', 'polygon', 'bitcoin'];
 
 /**
  * Values the host serves as a route of its own where the param would stand
