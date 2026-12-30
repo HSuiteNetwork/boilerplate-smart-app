@@ -370,7 +370,7 @@ describe('BaasService SDK sub-client bridge (smart-app)', () => {
         chain: 'xrpl',
         address: 'rTEST',
         publicKey: 'EDPUB',
-        signFn: jest.fn().mockResolvedValue('sig'),
+        signPurpose: jest.fn().mockResolvedValue('sig'),
       };
     });
 

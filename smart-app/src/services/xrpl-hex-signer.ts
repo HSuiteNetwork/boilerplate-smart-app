@@ -7,14 +7,13 @@
  * family seed at all — so an operator holding only a hex key could not run the
  * smart-app in trustless mode.
  *
- * This mirrors, verbatim, the `hexKeyXrplSigner` / `xrplWalletFromSecret` pair
- * already used (and E2E-exercised) in `test/e2e/_harness.ts`: same challenge
- * encoding (UTF-8 → upper-hex → `ripple-keypairs.sign`) and the same
- * `Web3Signer` shape the SDK returns, so downstream code is agnostic to which
- * factory produced the signer.
+ * The signing itself is the SDK's (`createXrplKeySigner`), so a hex key signs the
+ * same purpose preimages a family seed does. This file only adapts the result to
+ * the `Web3Signer` shape, so downstream code is agnostic to which factory
+ * produced the signer.
  */
 import { Wallet } from 'xrpl';
-import type { Web3Signer } from '@hsuite/smart-engines-sdk';
+import { createXrplKeySigner, type Web3Signer } from '@hsuite/smart-engines-sdk';
 
 /**
  * Build an xrpl `Wallet` from either a base58 family seed (`s...`) or a raw
@@ -48,15 +47,12 @@ export function xrplWalletFromSecret(secret: string): Wallet {
  */
 export function hexKeyXrplSigner(secret: string): Web3Signer {
   const wallet = xrplWalletFromSecret(secret);
-  const { sign: rippleSign } = require('ripple-keypairs') as typeof import('ripple-keypairs');
+  const { signPurpose } = createXrplKeySigner({ privateKey: wallet.privateKey, address: wallet.classicAddress });
   return {
     chain: 'xrpl',
     address: wallet.classicAddress,
     publicKey: wallet.publicKey,
-    signFn: (challenge: string) =>
-      rippleSign(
-        Buffer.from(challenge, 'utf-8').toString('hex').toUpperCase(),
-        wallet.privateKey,
-      ),
-  } as Web3Signer;
+    signPurpose,
+    wallet,
+  };
 }

@@ -24,6 +24,7 @@ import {
   Transaction,
   TransactionResponse,
 } from '@hashgraph/sdk';
+import { hexKeyXrplSigner, xrplWalletFromSecret } from '../../src/services/xrpl-hex-signer';
 
 export function loadEnv(): Record<string, string> {
   const env: Record<string, string> = {};
@@ -71,7 +72,7 @@ export async function connect(): Promise<E2EContext> {
     chain: signer.chain,
     walletAddress: signer.address,
     publicKey: signer.publicKey,
-    signFn: signer.signFn,
+    signPurpose: signer.signPurpose,
   });
 
   // Customer session — for the backend's guarded routes (/functions, /baas/*).
@@ -79,7 +80,7 @@ export async function connect(): Promise<E2EContext> {
     | { challenge: string }
     | string;
   const challenge = typeof ch === 'string' ? ch : ch.challenge;
-  const signature = await signer.signFn(challenge);
+  const signature = signer.signPurpose('login-challenge', challenge);
   const cs = await baas.customerSession.verify({
     appId,
     chain: signer.chain,
@@ -189,49 +190,6 @@ export async function autofillXrplTx(tx: Record<string, unknown>): Promise<Recor
 /** Build a harness XRPL wallet from env (convenience alias). */
 export function xrplWallet(env: Record<string, string>): Wallet {
   return xrplWalletFromSecret(env.XRPL_SEED);
-}
-
-/**
- * Mirror of the SDK's createXrplWeb3Signer return shape, built from a raw
- * hex private key instead of a family seed. Same challenge encoding
- * (utf-8 → hex) and ripple-keypairs signature as the SDK factory.
- */
-export function hexKeyXrplSigner(secret: string): ReturnType<typeof createXrplWeb3Signer> {
-  const wallet = xrplWalletFromSecret(secret);
-  const { sign: rippleSign } = require('ripple-keypairs') as typeof import('ripple-keypairs');
-  return {
-    chain: 'xrpl',
-    address: wallet.classicAddress,
-    publicKey: wallet.publicKey,
-    signFn: (challenge: string) =>
-      rippleSign(Buffer.from(challenge, 'utf-8').toString('hex').toUpperCase(), wallet.privateKey),
-    wallet,
-  } as ReturnType<typeof createXrplWeb3Signer>;
-}
-
-/**
- * Accept `XRPL_SEED` as either a base58 family seed (`s...`) or a raw
- * 33-byte hex private key (`00…` secp256k1 / `ED…` ed25519 marker) —
- * the HSuite wallet exports the latter, and mnemonic-derived accounts
- * have no family seed at all, so hex must work for operators.
- */
-export function xrplWalletFromSecret(secret: string): Wallet {
-  if (!secret) throw new Error('XRPL_SEED missing (set it in smart-app/.env.local)');
-  if (secret.startsWith('s')) return Wallet.fromSeed(secret);
-  if (!/^(00|ED|ed)[0-9a-fA-F]{64}$/.test(secret)) {
-    throw new Error('XRPL_SEED must be a family seed (s...) or a 33-byte hex private key (00…/ED…)');
-  }
-  const privateKey = secret.toUpperCase();
-  const raw = privateKey.slice(2);
-  let publicKey: string;
-  if (privateKey.startsWith('ED')) {
-    const { ed25519 } = require('@noble/curves/ed25519') as typeof import('@noble/curves/ed25519');
-    publicKey = 'ED' + Buffer.from(ed25519.getPublicKey(raw)).toString('hex').toUpperCase();
-  } else {
-    const { secp256k1 } = require('@noble/curves/secp256k1') as typeof import('@noble/curves/secp256k1');
-    publicKey = Buffer.from(secp256k1.getPublicKey(raw, true)).toString('hex').toUpperCase();
-  }
-  return new Wallet(publicKey, privateKey);
 }
 
 // ── Hedera chain helpers ─────────────────────────────────────────────────────

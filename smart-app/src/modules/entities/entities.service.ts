@@ -166,28 +166,27 @@ export class EntitiesService {
   // plain failure, and neither falls back to the in-memory store.
 
   /**
-   * XRPL has no single-shot create. The validator refuses one for every entity
-   * type (`chain=xrpl uses prepare-create / execute-create`) because the payer
-   * funds the reserve. Name the two-phase routes here instead of making the
-   * round-trip.
+   * XRPL, Solana and Stellar have no single-shot create: the payer funds the
+   * account's reserve, and the SDK refuses `platformPaid` there before any call.
+   * Name the two-phase routes here instead.
    */
-  private refuseSingleShotXrpl(entity: 'token' | 'account', chain: string): void {
-    if (chain === 'xrpl') {
+  private refuseSingleShotOnReserveChain(entity: 'token' | 'account', chain: string): void {
+    if (chain === 'xrpl' || chain === 'solana' || chain === 'stellar') {
       throw new BadRequestException(
-        `chain=xrpl has no single-shot ${entity} create: the payer funds the XRPL reserve. ` +
+        `chain=${chain} has no single-shot ${entity} create: the payer funds the ${chain} reserve. ` +
           `Use POST /entities/prepare-${entity}, sign the returned funding tx with the paying wallet, ` +
           `then POST /entities/finalize-${entity}.`,
       );
     }
   }
 
-  /** Single-shot token create. XRPL tokens use prepare/finalize. */
+  /** Single-shot token create. XRPL, Solana and Stellar tokens use prepare/finalize. */
   async createToken(
     dto: CreateTokenEntityDto,
     owner?: string,
     customerToken?: string,
   ): Promise<EntityCreationResult> {
-    this.refuseSingleShotXrpl('token', dto.chain);
+    this.refuseSingleShotOnReserveChain('token', dto.chain);
     const result = await this.entityOp<EntityCreationResult>(
       'entities.createToken',
       (e) =>
@@ -201,13 +200,13 @@ export class EntitiesService {
     return this.recordOwnership(result, owner);
   }
 
-  /** Single-shot account create. XRPL accounts use prepare/finalize. */
+  /** Single-shot account create. XRPL, Solana and Stellar accounts use prepare/finalize. */
   async createAccount(
     dto: CreateAccountEntityDto,
     owner?: string,
     customerToken?: string,
   ): Promise<EntityCreationResult> {
-    this.refuseSingleShotXrpl('account', dto.chain);
+    this.refuseSingleShotOnReserveChain('account', dto.chain);
     const result = await this.entityOp<EntityCreationResult>(
       'entities.createAccount',
       (e) =>

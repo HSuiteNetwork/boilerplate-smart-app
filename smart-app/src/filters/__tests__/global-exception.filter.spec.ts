@@ -87,7 +87,7 @@ describe('GlobalExceptionFilter — waited-create outcomes', () => {
   });
 
   it("carries the last snapshot's status when the SDK saw one", () => {
-    const snapshot = { operationId: 'op-43', entityId: 'op-43', status: 'prepared' as const, chain: 'xrpl' };
+    const snapshot = { operationId: 'op-43', kind: 'create' as const, entityId: 'op-43', status: 'prepared' as const, chain: 'xrpl' };
     const { body } = run(new baas.OperationPendingError('budget spent', 'op-43', snapshot));
     expect(body.data.status).toBe('prepared');
   });

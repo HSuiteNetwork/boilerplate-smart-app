@@ -34,7 +34,7 @@ describe('Storage / IPFS — headless e2e (live testnet)', () => {
     const content = `hello-e2e-${new Date().toISOString()}`;
     const filename = `e2e-${Date.now()}.txt`;
 
-    const up = await ctx.baas.storage.upload(Buffer.from(content, 'utf-8'), filename, { source: 'e2e' });
+    const up = await ctx.baas.storage.upload(Buffer.from(content, 'utf-8'), filename);
     expect(up.cid).toBeTruthy();
     // CIDv0 (Qm…, base58) or CIDv1 (bafy…, base32) — both valid.
     expect(up.cid).toMatch(/^(Qm[1-9A-HJ-NP-Za-km-z]{44}|bafy[0-9a-z]+)$/);
