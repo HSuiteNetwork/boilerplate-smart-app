@@ -28,6 +28,10 @@ The installed CLI is the ground truth. Run `hsuite <command> --help` before rely
 - Tiers (USD per month): `builder` $49 (default), `growth` $199, `scale` $999, `enterprise` $2,500.
   The deposit is the USD price converted to HST at the network's rate; `hsuite subscribe` prints
   the exact amount before it pays.
+- Your app runs on as many clusters as its subscription pays for: `--clusters <n>`, 2 by default and
+  at least 2. The plan price is for 2 clusters; each one more adds 50% (`builder`: $49 at 2, $73.50
+  at 3). Testnet has 3. Choose it when you subscribe: a paid subscription keeps its number, and the
+  manifest has no field for it.
 - The faucet's daily drip is sized to cover the **builder** deposit with margin. Growth and up
   need several days of drips. Paying in XRP (`--pay-with xrp`) is switched off on testnet.
 
@@ -166,7 +170,9 @@ into the manifest.
 
 - `name`, `services[]`, `backend.port` and `backend.tag` are required.
 - `backend.port` can't be `8080` (reserved for the edge sidecar).
-- `degree`, when present, is an integer ≥ 3. `frontend` needs `dir` or `bundlePath`.
+- `frontend` needs `dir` or `bundlePath`.
+- `degree` is not a field any more. It never had an effect, and the CLI (5.1.0 or later) warns when it
+  is there: delete it.
 - `backend.egress[]` lists bare hosts (`{ "host": "api.example.com", "port": 443 }`), at most 50.
 
 ### Retries are by design
