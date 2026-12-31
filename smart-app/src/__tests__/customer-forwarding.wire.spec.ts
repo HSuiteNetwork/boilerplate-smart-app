@@ -896,6 +896,7 @@ describe('customer-serving routes → real SDK → host: the caller rides every 
       ['/entities/create-account', 'account', { chain: 'xrpl', ruleRef: { chain: 'xrpl', topicId: '0.0.1', consensusTimestamp: 'ts-1' } }],
       ['/entities/create-token', 'token', { chain: 'xrpl', name: 'T', symbol: 'TT', decimals: 6, initialSupply: '1', ruleRef: { chain: 'xrpl', topicId: '0.0.1', consensusTimestamp: 'ts-1' } }],
       ['/entities/create-account', 'account', { chain: 'hedera', ruleRef: { chain: 'hedera', topicId: '0.0.1', consensusTimestamp: '1.1' } }],
+      ['/entities/create-token', 'token', { chain: 'hedera', name: 'T', symbol: 'TT', decimals: 6, ruleRef: { chain: 'hedera', topicId: '0.0.1', consensusTimestamp: '1.1' } }],
       ['/entities/create-topic', 'topic', { chain: 'hedera', ruleRef: { chain: 'hedera', topicId: '0.0.1', consensusTimestamp: '1.1' } }],
       ['/entities/create-account', 'account', { chain: 'solana', ruleRef: { chain: 'solana', topicId: '0.0.1', consensusTimestamp: 'ts-1' } }],
       ['/entities/create-token', 'token', { chain: 'stellar', name: 'T', symbol: 'TT', decimals: 6, initialSupply: '1', ruleRef: { chain: 'stellar', topicId: '0.0.1', consensusTimestamp: 'ts-1' } }],
@@ -976,7 +977,7 @@ describe('customer-serving routes → real SDK → host: the caller rides every 
     };
 
     it.each([
-      ['/entities/create-token', () => ({ chain: 'hedera', name: 'T', symbol: 'T', decimals: 0, initialSupply: '0', ruleRef: hederaRef })],
+      ['/entities/create-token', () => ({ chain: 'polkadot', name: 'T', symbol: 'T', decimals: 0, initialSupply: '0', ruleRef: polkadotRef })],
       ['/entities/prepare-topic', () => ({ chain: 'hedera', ruleRef: hederaRef, payerAccountId: '0.0.77' })],
       ['/entities/create-agent', () => ({ primaryChain: 'polkadot', ruleRef: polkadotRef, name: 'Bot', creationIntent: intentFor(A) })],
       ['/entities/prepare-account', () => ({ chain: 'xrpl', ruleRef: xrplRef, payerAccountId: A })],

@@ -83,7 +83,7 @@ last (see Identity forwarding).
 | `deployment` | `deploy`, `status`, `update`, `rollback`, `suspend` / `resume`, `setWebhook`, `setListing`, `setAgentCreation`, `listMarketplace` | App-authority only; not on `forCustomer` |
 | `customerSession` | `challenge({ appId, chain, address })`, `verify(req)`, `login(...)`, `validate(bearer)`, `end(bearer)` | Face-B sessions; the backend uses `validate`. Not on `forCustomer`. The browser uses `CustomerSessionClient` from `/customer-session` instead (Customer sign-in, below) |
 | `rules` | `publish(rule, opts?)`, `simulate(params)`, `listByOwner(filter?)`, `get(consensusTimestamp)`, `getVersionHistory` | Pairs with the authoring builders (Rules, below) |
-| `entities` | `create{Token,Account,Topic,Agent}`, `prepareCreate*` → `executeCreate*`, `get`, `listByOwner`, `delete(id, { force? }, opts)`, `restore` | Creates return `Product \| AdmittedOperation` and wait by default (Waited creates, below). Value movement (`transfer`, `prepareWithdraw` / `executeWithdraw`, `mint`, `burn`, `compliance`, `trustline`) returns prepared bytes; a rule deny is a 403 `rule_rejected` |
+| `entities` | `create{Token,Account,Topic,Agent}`, `prepareCreate*` → `executeCreate*`, `get`, `listByOwner`, `delete(id, { force? }, opts)`, `restore` | Creates return `Product \| AdmittedOperation` and wait by default (Waited creates, below). Value movement (`transfer`, `prepareWithdraw` / `executeWithdraw`) returns prepared bytes. An app's own token since SDK 16: `token.open` (Hedera, once), `token.mint`, `token.burn`, and on XRPL `token.authorize` / `freeze` / `unfreeze`; the validators sign and submit, and each call needs an `idempotencyKey`, as `trustline` (XRPL) does. `mint`, `burn` and `compliance` answer 400 on Hedera and XRPL; a rule deny is a 403 `rule_rejected` |
 | `agents` | `registerWithIntent`, `get`, `list`, `fund`, `trade`, `withdraw`, `execute`, `pause` / `resume` / `revoke` / `delete`, `updateRules`, `approve` / `reject` | See `docs/ai/agents.md` |
 
 ## Identity forwarding: who a call acts as
@@ -145,7 +145,7 @@ app's own. A timer or memoised value created inside a customer request inherits 
 
 | Create | How to pay | Notes |
 |---|---|---|
-| `createToken` / `createAccount` / `createTopic` | `platformPaid: true`: single-shot, the quorum signs, the app is billed | Since SDK 15 refused for accounts and topics on Hedera: the wallet that creates them pays, in HBAR. Hedera tokens must use it. It refuses the XRPL issuance fields (`currency`, `compliant`, `wipeable`, `creationIntent`) |
+| `createToken` / `createAccount` / `createTopic` | `platformPaid: true`: single-shot, the quorum signs, the app is billed | Refused on Hedera (accounts and topics since SDK 15, tokens since SDK 16): the wallet that creates pays, in HBAR. It refuses the XRPL issuance fields (`currency`, `compliant`, `wipeable`, `creationIntent`) |
 | the same three | `fundWith` (+ `payerAccountId`): the SDK runs prepare → fund → execute itself | Neither on a payer-funded chain → refused before any HTTP call. Both → refused |
 | any type, XRPL | two-phase only: `prepareCreate*` → the payer signs `prepared` → `executeCreate*({ entityId, chain, signedFundingBlob })` | There is no single-shot XRPL create |
 | `createAgent` | always platform-paid | `primaryChain` polkadot / bitcoin only; an XRPL agent is `prepareCreateAgent` → `executeCreateAgent` |
@@ -190,7 +190,7 @@ Registration shapes: `docs/ai/agents.md`.
 
 Every create-family method on `entities` (`createToken`, `createAccount`, `createTopic`,
 `prepareCreate*`, `executeCreate*`) returns `Product | AdmittedOperation`. Where the host admits a
-create asynchronously (the hedera `platformPaid` single-shots and every xrpl `prepareCreate*` /
+create asynchronously (every xrpl `prepareCreate*` /
 `executeCreate*`, so also the app-paid xrpl `createAccount` / `createToken` with `fundWith`), the
 SDK admits it with `{ wait: false }` and an idempotency key, follows `GET /operations/:id`, and
 resolves the same product the synchronous call returned. `createAgent` is unchanged.
@@ -395,7 +395,7 @@ if (isSdkHttpError(err)) {
 | `onBehalfOf`, or a customer bearer in `headers.Authorization`, on a platform-paid route | 403 (the SDK refuses `onBehalfOf` before sending; the host refuses the raw header). Use the view plus `{ sponsorCustomerWrite: true }` |
 | A customer's platform-paid write without `sponsorCustomerWrite` | Refused (403) before sending, also ambiently inside a customer request. `asApp` does not lift it |
 | `createToken` / `createAccount` / `createTopic` with neither `platformPaid: true` nor `fundWith` | Refused before any HTTP call. Pick one; never both |
-| Single-shot account / token create on XRPL, Solana or Stellar, or account / topic create on Hedera | Refused: the app's or customer's own wallet funds the reserve. Pass `fundWith`, or two-phase `prepareCreate*` → `executeCreate*` |
+| Single-shot account / token create on XRPL, Hedera, Solana or Stellar, or topic create on Hedera | Refused: the app's or customer's own wallet funds the reserve. Pass `fundWith`, or two-phase `prepareCreate*` → `executeCreate*` |
 | `createAgent` / `agents.register` with `primaryChain: 'xrpl'` or `'solana'` (or none) | Refused client-side. `AGENT_SYNC_CHAINS` = polkadot / bitcoin; XRPL agents use `entities.prepareCreateAgent` |
 | `entities.delete(id, { onBehalfOf })` | Refused: identity goes in the third argument |
 | The SDK default timeout (30 s) on XRPL `execute-create` | This repo sets `timeout: 180_000`. Never blind-retry a create: the first may have landed on-chain, and a retry mints a duplicate |

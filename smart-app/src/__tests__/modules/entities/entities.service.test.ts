@@ -27,8 +27,9 @@ import {
 
 const ruleRef: RuleRef = { chain: 'hedera', topicId: '0.0.1', consensusTimestamp: '1700000000.000' };
 
+// A chain with a single-shot create: on Hedera a wallet pays for a token since SDK 16.
 const tokenDto: CreateTokenEntityDto = {
-  chain: 'hedera',
+  chain: 'polkadot',
   name: 'Test Token',
   symbol: 'TST',
   decimals: 8,
