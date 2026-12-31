@@ -1,7 +1,6 @@
 {
   "name": "boilerplate",
   "services": ["database", "storage"],
-  "degree": 3,
   "backend": {
     "port": 3200,
     "tag": "v1",
