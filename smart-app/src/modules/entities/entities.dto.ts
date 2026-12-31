@@ -117,6 +117,10 @@ export const CreateTopicEntitySchema = z.object({
 });
 export type CreateTopicEntityDto = z.infer<typeof CreateTopicEntitySchema>;
 
+/** Body for `POST /entities/prepare-topic`. */
+export const PrepareCreateTopicSchema = CreateTopicEntitySchema.merge(PrepareCreateEntityBaseSchema);
+export type PrepareCreateTopicDto = z.infer<typeof PrepareCreateTopicSchema>;
+
 /**
  * The creation intent the CUSTOMER's own wallet signed in the frontend
  * (`signEntityCreateIntent`, `@hsuite/smart-engines-sdk/entity-create-intent`):

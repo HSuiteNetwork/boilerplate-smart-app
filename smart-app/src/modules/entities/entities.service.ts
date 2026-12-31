@@ -23,12 +23,15 @@ import {
   EntityType,
   FinalizeCreateAccountDto,
   FinalizeCreateAgentDto,
+  FinalizeCreateEntityDto,
   FinalizeCreateTokenDto,
   PrepareCreateAccountDto,
   PrepareCreateAgentDto,
   PrepareCreateTokenDto,
+  PrepareCreateTopicDto,
   PreparedAccountCreation,
   PreparedAgentCreation,
+  PreparedEntityCreation,
   PreparedTokenCreation,
   RuleRef,
 } from './entities.dto';
@@ -153,8 +156,8 @@ export class EntitiesService {
   // app's own, on the app's client.
   //
   // The single-shot creates say `platformPaid: true`: the quorum signs and the
-  // app is billed. Without it the SDK routes a Hedera account / topic to the
-  // payer-funded 3-step, which needs a `fundWith` this route has no wallet for.
+  // app is billed. Since SDK 15 a Hedera account or topic has no such create:
+  // the wallet that creates it pays, through prepare / finalize.
   //
   // SDK 12: where the host admits a create asynchronously (hedera single-shot,
   // every xrpl prepare / execute) the SDK waits for the operation's outcome by
@@ -166,14 +169,14 @@ export class EntitiesService {
   // plain failure, and neither falls back to the in-memory store.
 
   /**
-   * XRPL, Solana and Stellar have no single-shot create: the payer funds the
-   * account's reserve, and the SDK refuses `platformPaid` there before any call.
-   * Name the two-phase routes here instead.
+   * XRPL, Solana and Stellar have no single-shot create, and Hedera has one for
+   * tokens only: a wallet pays, and the SDK refuses `platformPaid` there before
+   * any call. Name the two-phase routes here instead.
    */
-  private refuseSingleShotOnReserveChain(entity: 'token' | 'account', chain: string): void {
-    if (chain === 'xrpl' || chain === 'solana' || chain === 'stellar') {
+  private refusePayerFundedSingleShot(entity: 'token' | 'account' | 'topic', chain: string): void {
+    if (chain === 'xrpl' || chain === 'solana' || chain === 'stellar' || (chain === 'hedera' && entity !== 'token')) {
       throw new BadRequestException(
-        `chain=${chain} has no single-shot ${entity} create: the payer funds the ${chain} reserve. ` +
+        `chain=${chain} has no single-shot ${entity} create: a wallet pays for it on ${chain}. ` +
           `Use POST /entities/prepare-${entity}, sign the returned funding tx with the paying wallet, ` +
           `then POST /entities/finalize-${entity}.`,
       );
@@ -186,7 +189,7 @@ export class EntitiesService {
     owner?: string,
     customerToken?: string,
   ): Promise<EntityCreationResult> {
-    this.refuseSingleShotOnReserveChain('token', dto.chain);
+    this.refusePayerFundedSingleShot('token', dto.chain);
     const result = await this.entityOp<EntityCreationResult>(
       'entities.createToken',
       (e) =>
@@ -200,13 +203,13 @@ export class EntitiesService {
     return this.recordOwnership(result, owner);
   }
 
-  /** Single-shot account create. XRPL, Solana and Stellar accounts use prepare/finalize. */
+  /** Single-shot account create. XRPL, Hedera, Solana and Stellar accounts use prepare/finalize. */
   async createAccount(
     dto: CreateAccountEntityDto,
     owner?: string,
     customerToken?: string,
   ): Promise<EntityCreationResult> {
-    this.refuseSingleShotOnReserveChain('account', dto.chain);
+    this.refusePayerFundedSingleShot('account', dto.chain);
     const result = await this.entityOp<EntityCreationResult>(
       'entities.createAccount',
       (e) =>
@@ -381,11 +384,49 @@ export class EntitiesService {
     return this.recordOwnership(result, owner);
   }
 
+  /** PREPARE half of the end-user-pays topic create (Hedera; platform-paid, so sponsored). */
+  async prepareCreateTopic(dto: PrepareCreateTopicDto, customerToken?: string): Promise<PreparedEntityCreation> {
+    return this.entityOp(
+      'entities.prepareCreateTopic',
+      (e) =>
+        this.withTimeout('entities.prepareCreateTopic', async () =>
+          requireProduct(await e.prepareCreateTopic(this.toSdk(dto), sponsoredFor(customerToken))),
+        ),
+      customerToken,
+    );
+  }
+
+  /** FINALIZE half of the end-user-pays topic create; see {@link finalizeCreateAccount}. */
+  async finalizeCreateTopic(
+    dto: FinalizeCreateEntityDto,
+    owner?: string,
+    customerToken?: string,
+  ): Promise<EntityCreationResult> {
+    const result = await this.entityOp<EntityCreationResult>(
+      'entities.executeCreateTopic',
+      (e) =>
+        this.withTimeout('entities.executeCreateTopic', async () =>
+          requireProduct(await e.executeCreateTopic(
+            this.toSdk({
+              entityId: dto.entityId,
+              chain: dto.chain,
+              signedFundingBlob: dto.signedFundingBlob,
+              createTxId: dto.createTxId,
+            }),
+          )),
+        ),
+      customerToken,
+    );
+    return this.recordOwnership(result, owner);
+  }
+
+  /** Single-shot topic create. Hedera topics use prepare/finalize. */
   async createTopic(
     dto: CreateTopicEntityDto,
     owner?: string,
     customerToken?: string,
   ): Promise<EntityCreationResult> {
+    this.refusePayerFundedSingleShot('topic', dto.chain);
     const result = await this.entityOp<EntityCreationResult>(
       'entities.createTopic',
       async (e) =>
