@@ -38,6 +38,8 @@ import {
   FinalizeCreateAccountSchema,
   FinalizeCreateAgentDto,
   FinalizeCreateAgentSchema,
+  FinalizeCreateEntityDto,
+  FinalizeCreateEntitySchema,
   FinalizeCreateTokenDto,
   FinalizeCreateTokenSchema,
   PrepareCreateAccountDto,
@@ -47,8 +49,11 @@ import {
   PreparedAgentCreation,
   PrepareCreateAgentSchema,
   PrepareCreateTokenDto,
+  PreparedEntityCreation,
   PreparedTokenCreation,
   PrepareCreateTokenSchema,
+  PrepareCreateTopicDto,
+  PrepareCreateTopicSchema,
 } from './entities.dto';
 
 /**
@@ -243,6 +248,44 @@ export class EntitiesController {
       );
     }
     return this.entities.finalizeCreateAgent(dto, request.customer?.customerAddress, extractBearer(request.headers?.authorization));
+  }
+
+  @Post('prepare-topic')
+  @UsePipes(new ZodValidationPipe(PrepareCreateTopicSchema))
+  @ApiOperation({ summary: 'PREPARE an END-USER-pays Hedera topic creation (returns the unsigned create)' })
+  @ApiResponse({ status: 201, description: 'Prepared topic create for the wallet to sign' })
+  @ApiResponse({ status: 503, description: 'Smart-app not registered against a cluster' })
+  async prepareTopic(
+    @Body() dto: PrepareCreateTopicDto,
+    @Req() request: Request & { customer?: CustomerSessionInfo },
+  ): Promise<PreparedEntityCreation> {
+    if (!this.entities.isClusterMode()) {
+      throw new ServiceUnavailableException(
+        'topic creation requires a cluster-registered smart-app. Run `hsuite init` + ' +
+          '`hsuite subscribe` (or set SUBSCRIPTION_APP_ID) so the smart-app authenticates ' +
+          'against a cluster before creating a rule-bound topic.',
+      );
+    }
+    return this.entities.prepareCreateTopic(dto, extractBearer(request.headers?.authorization));
+  }
+
+  @Post('finalize-topic')
+  @UsePipes(new ZodValidationPipe(FinalizeCreateEntitySchema))
+  @ApiOperation({ summary: 'FINALIZE an END-USER-pays Hedera topic creation (relay the signed create)' })
+  @ApiResponse({ status: 201, description: 'Topic finalized on-chain; real identifiers returned' })
+  @ApiResponse({ status: 503, description: 'Smart-app not registered against a cluster' })
+  async finalizeTopic(
+    @Body() dto: FinalizeCreateEntityDto,
+    @Req() request: Request & { customer?: CustomerSessionInfo },
+  ): Promise<EntityCreationResult> {
+    if (!this.entities.isClusterMode()) {
+      throw new ServiceUnavailableException(
+        'topic creation requires a cluster-registered smart-app. Run `hsuite init` + ' +
+          '`hsuite subscribe` (or set SUBSCRIPTION_APP_ID) so the smart-app authenticates ' +
+          'against a cluster before finalizing a rule-bound topic.',
+      );
+    }
+    return this.entities.finalizeCreateTopic(dto, request.customer?.customerAddress, extractBearer(request.headers?.authorization));
   }
 
   @Post('create-topic')

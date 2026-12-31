@@ -1125,6 +1125,13 @@ describe('EntitiesController', () => {
       expect(mock.finalizeCreateAccount).not.toHaveBeenCalled();
     });
 
+    it('the topic pair throws ServiceUnavailable off-cluster too', async () => {
+      (mock.isClusterMode as jest.Mock).mockReturnValue(false);
+      const topic = { ...prepareDto, chain: 'hedera' };
+      await expect(controller.prepareTopic(topic, noCustomer)).rejects.toBeInstanceOf(ServiceUnavailableException);
+      await expect(controller.finalizeTopic(finalizeDto, noCustomer)).rejects.toBeInstanceOf(ServiceUnavailableException);
+    });
+
     it('cluster mode: prepareAccount proxies to the service', async () => {
       (mock.isClusterMode as jest.Mock).mockReturnValue(true);
       (mock.prepareCreateAccount as jest.Mock).mockResolvedValue({

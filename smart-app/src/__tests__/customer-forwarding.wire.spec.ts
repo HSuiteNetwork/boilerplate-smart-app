@@ -895,9 +895,11 @@ describe('customer-serving routes → real SDK → host: the caller rides every 
     it.each([
       ['/entities/create-account', 'account', { chain: 'xrpl', ruleRef: { chain: 'xrpl', topicId: '0.0.1', consensusTimestamp: 'ts-1' } }],
       ['/entities/create-token', 'token', { chain: 'xrpl', name: 'T', symbol: 'TT', decimals: 6, initialSupply: '1', ruleRef: { chain: 'xrpl', topicId: '0.0.1', consensusTimestamp: 'ts-1' } }],
+      ['/entities/create-account', 'account', { chain: 'hedera', ruleRef: { chain: 'hedera', topicId: '0.0.1', consensusTimestamp: '1.1' } }],
+      ['/entities/create-topic', 'topic', { chain: 'hedera', ruleRef: { chain: 'hedera', topicId: '0.0.1', consensusTimestamp: '1.1' } }],
       ['/entities/create-account', 'account', { chain: 'solana', ruleRef: { chain: 'solana', topicId: '0.0.1', consensusTimestamp: 'ts-1' } }],
       ['/entities/create-token', 'token', { chain: 'stellar', name: 'T', symbol: 'TT', decimals: 6, initialSupply: '1', ruleRef: { chain: 'stellar', topicId: '0.0.1', consensusTimestamp: 'ts-1' } }],
-    ] as const)('%s on a chain whose payer funds the reserve, for a customer: 400 naming prepare/finalize, nothing reaches the host', async (path, entity, body) => {
+    ] as const)('%s on a chain where a wallet pays, for a customer: 400 naming prepare/finalize, nothing reaches the host', async (path, entity, body) => {
       const res = await call('tok-A', 'POST', path, body);
       expect(res.status).toBe(400);
       expect(res.body.message).toContain(`/entities/prepare-${entity}`);
@@ -975,8 +977,7 @@ describe('customer-serving routes → real SDK → host: the caller rides every 
 
     it.each([
       ['/entities/create-token', () => ({ chain: 'hedera', name: 'T', symbol: 'T', decimals: 0, initialSupply: '0', ruleRef: hederaRef })],
-      ['/entities/create-account', () => ({ chain: 'hedera', ruleRef: hederaRef })],
-      ['/entities/create-topic', () => ({ chain: 'hedera', ruleRef: hederaRef })],
+      ['/entities/prepare-topic', () => ({ chain: 'hedera', ruleRef: hederaRef, payerAccountId: '0.0.77' })],
       ['/entities/create-agent', () => ({ primaryChain: 'polkadot', ruleRef: polkadotRef, name: 'Bot', creationIntent: intentFor(A) })],
       ['/entities/prepare-account', () => ({ chain: 'xrpl', ruleRef: xrplRef, payerAccountId: A })],
       [
@@ -998,12 +999,15 @@ describe('customer-serving routes → real SDK → host: the caller rides every 
         '/entities/finalize-token',
         () => ({ chain: 'xrpl', name: 'T', symbol: 'TT', decimals: 6, initialSupply: '1', ruleRef: xrplRef, payerAccountId: A }),
       ],
+      ['topic', '/entities/prepare-topic', '/entities/finalize-topic', () => ({ chain: 'hedera', ruleRef: hederaRef, payerAccountId: '0.0.77' })],
       ['agent', '/entities/prepare-agent', '/entities/finalize-agent', agentBody],
     ])('%s two-phase: the finalize is relayed the same way and reaches the draft the prepare bound', async (type, prepare, finalize, body) => {
-      const prepared = await call('tok-A', 'POST', prepare, body());
+      const request = body();
+      const prepared = await call('tok-A', 'POST', prepare, request);
       expect(prepared.status).toBeLessThan(400);
       seen.length = 0;
-      const done = await call('tok-A', 'POST', finalize, { entityId: prepared.body.entityId, chain: 'xrpl', signedFundingBlob: 'signed' });
+      const chain = 'chain' in request ? request.chain : request.primaryChain;
+      const done = await call('tok-A', 'POST', finalize, { entityId: prepared.body.entityId, chain, signedFundingBlob: 'signed' });
       expect({ finalize, status: done.status }).toEqual({ finalize, status: 201 });
       expect(done.body.entityId).toBe(prepared.body.entityId);
       if (type === 'agent') {

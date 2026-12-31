@@ -38,7 +38,7 @@ Every route is guarded by the global `CustomerSessionGuard` unless marked `@Publ
 | `GET /functions/status` | `src/services/functions.controller.ts` | `@Public` | `{"mode":"memory"}` | core-scaffold |
 | `/functions` (deploy, list, `eval`, get, invoke, logs, code, delete, pause, resume) | same | guarded | in-memory store; invoke/eval echo the input, no code runs | core-scaffold |
 | `/entities/create-{token,account,topic,agent}`, `GET /entities`, `GET\|DELETE /entities/:entityId` | `src/modules/entities/entities.controller.ts` | guarded | in-memory store | core-scaffold |
-| `/entities/prepare-{account,token,agent}`, `/entities/finalize-{account,token,agent}` | same | guarded | 503: no honest local equivalent | core-scaffold |
+| `/entities/prepare-{account,token,topic,agent}`, `/entities/finalize-{account,token,topic,agent}` | same | guarded | 503: no honest local equivalent | core-scaffold |
 | `GET /rules/templates` | `src/modules/rules/account-templates.controller.ts` | guarded | published to the in-memory store on first call | core-scaffold |
 | `POST /rules/publish` | `src/modules/rules/rules.controller.ts` | `@AppOwnerOnly` | in-memory store | core-scaffold |
 | `GET /rules`, `GET /rules/:consensusTimestamp` | same | guarded | in-memory store | core-scaffold |

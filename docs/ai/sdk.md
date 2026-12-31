@@ -145,10 +145,18 @@ app's own. A timer or memoised value created inside a customer request inherits 
 
 | Create | How to pay | Notes |
 |---|---|---|
-| `createToken` / `createAccount` / `createTopic` | `platformPaid: true`: single-shot, the quorum signs, the app is billed | Hedera tokens must use it. It refuses the XRPL issuance fields (`currency`, `compliant`, `wipeable`, `creationIntent`) |
+| `createToken` / `createAccount` / `createTopic` | `platformPaid: true`: single-shot, the quorum signs, the app is billed | Since SDK 15 refused for accounts and topics on Hedera: the wallet that creates them pays, in HBAR. Hedera tokens must use it. It refuses the XRPL issuance fields (`currency`, `compliant`, `wipeable`, `creationIntent`) |
 | the same three | `fundWith` (+ `payerAccountId`): the SDK runs prepare → fund → execute itself | Neither on a payer-funded chain → refused before any HTTP call. Both → refused |
 | any type, XRPL | two-phase only: `prepareCreate*` → the payer signs `prepared` → `executeCreate*({ entityId, chain, signedFundingBlob })` | There is no single-shot XRPL create |
 | `createAgent` | always platform-paid | `primaryChain` polkadot / bitcoin only; an XRPL agent is `prepareCreateAgent` → `executeCreateAgent` |
+
+**A deployed app's own creates are paid by the app's own wallet** (SDK 15), never by the developer's:
+the host refuses any other `payerAccountId` from an app token (403 `app-wallet-pays`). Load the keys
+the platform puts in the container with `AppSigner.fromEnvironment()`
+(`@hsuite/smart-engines-sdk/app-signer`), top up `signer.walletAddress('xrpl' | 'hedera')` and pass
+`signer.fundWith({ chain })` to `prepareCreateAppCoSigned` / `executeCreateAppCoSigned`. This app does
+not do so: its app-paid routes below need the owner's `XRPL_SEED`, so they serve a local run only.
+`showcase-smart-app` has a worked example (`EntitiesService.createFromAppWallet`).
 
 Served to a customer, every platform-paid write needs `{ sponsorCustomerWrite: true }`; the
 execute half (`executeCreate*`) is claim-tier and is sent without it. This app:
@@ -387,7 +395,7 @@ if (isSdkHttpError(err)) {
 | `onBehalfOf`, or a customer bearer in `headers.Authorization`, on a platform-paid route | 403 (the SDK refuses `onBehalfOf` before sending; the host refuses the raw header). Use the view plus `{ sponsorCustomerWrite: true }` |
 | A customer's platform-paid write without `sponsorCustomerWrite` | Refused (403) before sending, also ambiently inside a customer request. `asApp` does not lift it |
 | `createToken` / `createAccount` / `createTopic` with neither `platformPaid: true` nor `fundWith` | Refused before any HTTP call. Pick one; never both |
-| Single-shot account / token create on XRPL, Solana or Stellar | Refused: the app's or customer's own wallet funds the reserve. Pass `fundWith`, or two-phase `prepareCreate*` → `executeCreate*` |
+| Single-shot account / token create on XRPL, Solana or Stellar, or account / topic create on Hedera | Refused: the app's or customer's own wallet funds the reserve. Pass `fundWith`, or two-phase `prepareCreate*` → `executeCreate*` |
 | `createAgent` / `agents.register` with `primaryChain: 'xrpl'` or `'solana'` (or none) | Refused client-side. `AGENT_SYNC_CHAINS` = polkadot / bitcoin; XRPL agents use `entities.prepareCreateAgent` |
 | `entities.delete(id, { onBehalfOf })` | Refused: identity goes in the third argument |
 | The SDK default timeout (30 s) on XRPL `execute-create` | This repo sets `timeout: 180_000`. Never blind-retry a create: the first may have landed on-chain, and a retry mints a duplicate |
