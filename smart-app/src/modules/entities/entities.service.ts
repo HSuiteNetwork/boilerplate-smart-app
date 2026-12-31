@@ -156,8 +156,8 @@ export class EntitiesService {
   // app's own, on the app's client.
   //
   // The single-shot creates say `platformPaid: true`: the quorum signs and the
-  // app is billed. Since SDK 15 a Hedera account or topic has no such create:
-  // the wallet that creates it pays, through prepare / finalize.
+  // app is billed. Hedera has no such create (accounts and topics since SDK 15,
+  // tokens since SDK 16): the wallet that creates pays, through prepare / finalize.
   //
   // SDK 12: where the host admits a create asynchronously (hedera single-shot,
   // every xrpl prepare / execute) the SDK waits for the operation's outcome by
@@ -169,12 +169,12 @@ export class EntitiesService {
   // plain failure, and neither falls back to the in-memory store.
 
   /**
-   * XRPL, Solana and Stellar have no single-shot create, and Hedera has one for
-   * tokens only: a wallet pays, and the SDK refuses `platformPaid` there before
-   * any call. Name the two-phase routes here instead.
+   * XRPL, Hedera, Solana and Stellar have no single-shot create: a wallet pays,
+   * and the SDK refuses `platformPaid` there before any call. Name the two-phase
+   * routes here instead.
    */
   private refusePayerFundedSingleShot(entity: 'token' | 'account' | 'topic', chain: string): void {
-    if (chain === 'xrpl' || chain === 'solana' || chain === 'stellar' || (chain === 'hedera' && entity !== 'token')) {
+    if (chain === 'xrpl' || chain === 'solana' || chain === 'stellar' || chain === 'hedera') {
       throw new BadRequestException(
         `chain=${chain} has no single-shot ${entity} create: a wallet pays for it on ${chain}. ` +
           `Use POST /entities/prepare-${entity}, sign the returned funding tx with the paying wallet, ` +
@@ -183,7 +183,7 @@ export class EntitiesService {
     }
   }
 
-  /** Single-shot token create. XRPL, Solana and Stellar tokens use prepare/finalize. */
+  /** Single-shot token create. XRPL, Hedera, Solana and Stellar tokens use prepare/finalize. */
   async createToken(
     dto: CreateTokenEntityDto,
     owner?: string,
