@@ -28,11 +28,13 @@ repeat them.
   | | `rulesConfig: AgentRules` | `validatorRules` |
   |---|---|---|
   | What | The agent runtime's config | The published `forAgent()` rule the quorum enforces at the sign gate |
-  | Keys | `trade` (`currency`, `issuer`, `trustLimit?`), `offchain.allowedUrls`, `functions.allowedFunctionIds`, `triggers` (`schedule`, `events`) | `actionTypeRestrictions`, `recipientAllowlist`, `tradeLimits`, `approvedPairs`, `cooldown`, `approvalThreshold`, `operationalWindow`, `allocationLimits` |
+  | Keys | `trade` (`currency`, `issuer`), `offchain.allowedUrls`, `functions.allowedFunctionIds`, `triggers` (`schedule`, `events`) | `actionTypeRestrictions`, `recipientAllowlist`, `tradeLimits`, `approvedPairs`, `cooldown`, `approvalThreshold`, `operationalWindow`, `allocationLimits` |
   | Checked by | `validateAgentRules(rules)`: any other key is refused; `registerWithIntent` and `updateRules` run it | The platform: an agent rule that grants nothing is refused (`docs/ai/sdk.md` "An agent rule must grant what the agent may do") |
 
   Spending limits (amount caps, cooldown, approval thresholds) live in `validatorRules`, never in
-  `rulesConfig`.
+  `rulesConfig`. On XRPL `tradeLimits` and `approvalThreshold` count XRP only, in drops. A token needs
+  its own entry, in its own unit: `tradeLimits.assetLimits` (without one it cannot be spent) and
+  `approvalThreshold.assetThresholds` (without one each spend needs the owner's approval).
 - **The template rule.** `BaasService.getOrPublishAgentRuleRef()`
   (`smart-app/src/services/baas.service.ts`) publishes an inert rule: `transfer` only, to the
   `__deny_all__` sentinel, so every op is denied. Build your own with `Rules.forAgent()` (or start
@@ -116,7 +118,10 @@ agent-specific parts:
 
    `registerWithIntent` checks the created `entityId` against the intent and throws on a mismatch;
    stop there. `fund` answers prepared bytes (`transactionBytes`) or a pending approval
-   (`isAgentFundPending`). `trade` answers prepared bytes, a pending approval, or a skip
+   (`isAgentFundPending`). Coins are counted in the smallest unit (drops on XRPL), except `trade` on
+   XRPL, which takes XRP as a decimal number. An agent's owner approves an operation above the
+   threshold with a signature: `signAgentOperationApproval(signer, pending.approval)`, then
+   `agents.approve(agentId, operationId, approval)`. `trade` answers prepared bytes, a pending approval, or a skip
    (`isAgentTradeSkipped`: nothing was signed). A rule denial is the host's `403 rule_rejected`;
    let it propagate. `agents.delete` on the view: its JSDoc says the view sends only the token and
    deletes nothing (404), so pass `{ customerClaim: customerToken }`.

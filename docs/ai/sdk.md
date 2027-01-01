@@ -84,7 +84,7 @@ last (see Identity forwarding).
 | `customerSession` | `challenge({ appId, chain, address })`, `verify(req)`, `login(...)`, `validate(bearer)`, `end(bearer)` | Face-B sessions; the backend uses `validate`. Not on `forCustomer`. The browser uses `CustomerSessionClient` from `/customer-session` instead (Customer sign-in, below) |
 | `rules` | `publish(rule, opts?)`, `simulate(params)`, `listByOwner(filter?)`, `get(consensusTimestamp)`, `getVersionHistory` | Pairs with the authoring builders (Rules, below) |
 | `entities` | `create{Token,Account,Topic,Agent}`, `prepareCreate*` → `executeCreate*`, `get`, `listByOwner`, `delete(id, { force? }, opts)`, `restore` | Creates return `Product \| AdmittedOperation` and wait by default (Waited creates, below). Value movement (`transfer`, `prepareWithdraw` / `executeWithdraw`) returns prepared bytes. An app's own token since SDK 16: `token.open` (Hedera, once), `token.mint`, `token.burn`, and on XRPL `token.authorize` / `freeze` / `unfreeze`; the validators sign and submit, and each call needs an `idempotencyKey`, as `trustline` (XRPL) does. `mint`, `burn` and `compliance` answer 400 on Hedera and XRPL; a rule deny is a 403 `rule_rejected` |
-| `agents` | `registerWithIntent`, `get`, `list`, `fund`, `trade`, `withdraw`, `execute`, `pause` / `resume` / `revoke` / `delete`, `updateRules`, `approve` / `reject` | See `docs/ai/agents.md` |
+| `agents` | `registerWithIntent`, `get`, `list`, `fund`, `trade`, `withdraw`, `execute`, `pause` / `resume` / `revoke` / `delete`, `updateRules`, `pendingOperations`, `approve` (with the owner's signed approval) / `reject` | See `docs/ai/agents.md` |
 
 ## Identity forwarding: who a call acts as
 
